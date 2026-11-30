@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Search, X, ArrowUpRight, Sparkles } from 'lucide-react';
-import serviceBannerImg from '../assets/service banner.png';
+import bigServiceGearImg from '../assets/big-service-image.png';
+import smallServiceGearImg from '../assets/small-service-image.png';
 import customSoftwareImg from '../assets/01-custom-software-development 1.png';
 import websiteDevImg from '../assets/02-website-development 1.png';
 import mobileAppImg from '../assets/03-mobile-app-development 1.png';
@@ -62,8 +63,23 @@ export default function ServicesPage({ data, initialPractice = 'all', onOpenQuot
   const [activePractice, setActivePractice] = useState(initialPractice || 'all');
   const [fetching, setFetching] = useState(false);
   const [selectedService, setSelectedService] = useState(null);
+  const [smallGearRotation, setSmallGearRotation] = useState(0);
 
   const isFirstMount = useRef(true);
+
+  // Rotate small gear smoothly by 45 degrees every 3 seconds while big gear stays still
+  useEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+    const timer = setInterval(() => {
+      setSmallGearRotation((prev) => prev + 45);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     if (data && !searchQuery && activePractice === 'all') {
@@ -182,24 +198,38 @@ export default function ServicesPage({ data, initialPractice = 'all', onOpenQuot
               </div>
             </div>
 
-            {/* Right Column: Glowing Dual Gears Banner Image + Two Stat Cards */}
+            {/* Right Column: Dual Gears Banner (Big gear still, small gear +45° every 3s) + Two Stat Cards */}
             <div className="lg:col-span-5 flex flex-col items-center">
               <div
-                className="relative w-full max-w-[300px] sm:max-w-[330px] mb-5 animate-hero-scale-in"
+                className="relative w-full max-w-[320px] sm:max-w-[350px] aspect-[1.16/1] mb-4 animate-hero-scale-in"
                 style={{ animationDelay: '180ms' }}
               >
                 {/* Ambient Cyan Aura Behind Gears */}
                 <div
-                  className="absolute inset-4 rounded-full blur-3xl opacity-50 pointer-events-none animate-career-orbit-pulse"
+                  className="absolute inset-4 rounded-full blur-3xl opacity-45 pointer-events-none"
                   style={{
                     background:
-                      'radial-gradient(circle, rgba(24, 164, 224, 0.45) 0%, transparent 72%)',
+                      'radial-gradient(circle, rgba(24, 164, 224, 0.42) 0%, transparent 72%)',
                   }}
                 />
+
+                {/* Big Gear Image - stays completely still */}
                 <img
-                  src={serviceBannerImg}
-                  alt="Infytel Enterprise Solutions Gears"
-                  className="relative z-10 w-full h-auto object-contain animate-career-portal-float drop-shadow-[0_0_24px_rgba(24,164,224,0.3)]"
+                  src={bigServiceGearImg}
+                  alt="Infytel Enterprise Solutions Big Gear"
+                  className="absolute right-0 top-0 w-[66%] aspect-[1312/1346] object-contain z-10 pointer-events-none drop-shadow-[0_0_22px_rgba(24,164,224,0.28)]"
+                />
+
+                {/* Small Gear Image - rotates smoothly 45 degrees every 3 seconds */}
+                <img
+                  src={smallServiceGearImg}
+                  alt="Infytel Enterprise Solutions Small Gear"
+                  style={{
+                    transform: `rotate(${smallGearRotation}deg)`,
+                    transformOrigin: '51.3% 52.6%',
+                    transition: 'transform 1000ms cubic-bezier(0.22, 1, 0.36, 1)',
+                  }}
+                  className="absolute left-[4%] bottom-[2%] w-[49%] aspect-[950/975] object-contain z-20 pointer-events-none drop-shadow-[0_0_18px_rgba(24,164,224,0.34)]"
                 />
               </div>
 
