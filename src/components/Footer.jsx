@@ -72,7 +72,7 @@ export default function Footer({ onNavigate, onOpenQuote }) {
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigate('home', 'practices-section')} className="hover:text-white transition-colors">
+                <button onClick={() => onNavigate('services')} className="hover:text-white transition-colors">
                   Solutions & Services
                 </button>
               </li>
@@ -101,37 +101,37 @@ export default function Footer({ onNavigate, onOpenQuote }) {
             </h4>
             <ul className="space-y-2">
               <li>
-                <button onClick={() => onNavigate('home', 'practice-ai-automation')} className="hover:text-[#38BDF8] transition-colors text-left">
+                <button onClick={() => onNavigate('services', null, 'ai-automation')} className="hover:text-[#38BDF8] transition-colors text-left">
                   AI & Automation
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigate('home', 'practice-financial-technology')} className="hover:text-[#38BDF8] transition-colors text-left">
+                <button onClick={() => onNavigate('services', null, 'financial-technology')} className="hover:text-[#38BDF8] transition-colors text-left">
                   Financial Technology
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigate('home', 'practice-cloud-data')} className="hover:text-[#38BDF8] transition-colors text-left">
+                <button onClick={() => onNavigate('services', null, 'cloud-data')} className="hover:text-[#38BDF8] transition-colors text-left">
                   Cloud & Data
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigate('home', 'practice-cybersecurity')} className="hover:text-[#38BDF8] transition-colors text-left">
+                <button onClick={() => onNavigate('services', null, 'cybersecurity')} className="hover:text-[#38BDF8] transition-colors text-left">
                   Cybersecurity & IAM
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigate('home', 'practice-enterprise-collaboration')} className="hover:text-[#38BDF8] transition-colors text-left">
+                <button onClick={() => onNavigate('services', null, 'enterprise-collaboration')} className="hover:text-[#38BDF8] transition-colors text-left">
                   Enterprise Collaboration
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigate('home', 'practice-infrastructure-hardware')} className="hover:text-[#38BDF8] transition-colors text-left">
+                <button onClick={() => onNavigate('services', null, 'infrastructure-hardware')} className="hover:text-[#38BDF8] transition-colors text-left">
                   Infrastructure & Hardware
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigate('home', 'practice-digital-engineering')} className="hover:text-[#38BDF8] transition-colors text-left">
+                <button onClick={() => onNavigate('services', null, 'digital-engineering')} className="hover:text-[#38BDF8] transition-colors text-left">
                   Digital & Engineering
                 </button>
               </li>

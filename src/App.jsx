@@ -15,16 +15,18 @@ import Testimonials from './components/Testimonials.jsx';
 import NewsSection from './components/NewsSection.jsx';
 import CtaBanner from './components/CtaBanner.jsx';
 import AboutPage from './components/AboutPage.jsx';
+import ServicesPage from './components/ServicesPage.jsx';
 import ContactPage from './components/ContactPage.jsx';
 import CareerPage from './components/CareerPage.jsx';
 import Footer from './components/Footer.jsx';
 import ContactModal from './components/ContactModal.jsx';
 
-import { getHomeData, getAboutData, getSuccessStories, getContactData, getCareerData, HOME_DEFAULT_DATA } from './services/api.js';
+import { getHomeData, getAboutData, getSuccessStories, getContactData, getCareerData, getServicesData, HOME_DEFAULT_DATA } from './services/api.js';
 
 const ROUTE_PATHS = {
   home: '/',
   about: '/about',
+  services: '/services',
   career: '/career',
   contact: '/contact',
 };
@@ -36,15 +38,18 @@ function getRouteFromLocation() {
   const segment = path === '/' && hash ? `/${hash}` : path;
 
   if (segment === '/about') return 'about';
+  if (segment === '/services') return 'services';
   if (segment === '/career' || segment === '/careers') return 'career';
   if (segment === '/contact' || segment === '/contact-us') return 'contact';
   return 'home';
 }
 
 export default function App() {
-  const [currentRoute, setCurrentRoute] = useState(getRouteFromLocation); // 'home' | 'about' | 'career' | 'contact'
+  const [currentRoute, setCurrentRoute] = useState(getRouteFromLocation); // 'home' | 'about' | 'services' | 'career' | 'contact'
   const [homeData, setHomeData] = useState(null);
   const [aboutData, setAboutData] = useState(null);
+  const [servicesData, setServicesData] = useState(null);
+  const [servicesPractice, setServicesPractice] = useState('all');
   const [contactData, setContactData] = useState(null);
   const [careerData, setCareerData] = useState(null);
   const [isLiveApi, setIsLiveApi] = useState(false);
@@ -71,12 +76,13 @@ export default function App() {
   useEffect(() => {
     async function loadAllData() {
       setLoading(true);
-      const [hRes, aRes, sRes, cRes, crRes] = await Promise.all([
+      const [hRes, aRes, sRes, cRes, crRes, svRes] = await Promise.all([
         getHomeData(),
         getAboutData(),
         getSuccessStories(),
         getContactData(),
-        getCareerData('all')
+        getCareerData('all'),
+        getServicesData()
       ]);
 
       const rawSlides = (hRes.data?.heroSlides && hRes.data.heroSlides.length > 0)
@@ -94,9 +100,10 @@ export default function App() {
       };
       setHomeData(mergedHomeData);
       setAboutData(aRes.data);
+      setServicesData(svRes.data);
       setContactData(cRes.data);
       setCareerData(crRes.data);
-      setIsLiveApi(hRes.isLive || aRes.isLive || sRes.isLive || cRes.isLive || crRes.isLive);
+      setIsLiveApi(hRes.isLive || aRes.isLive || sRes.isLive || cRes.isLive || crRes.isLive || svRes.isLive);
       setLoading(false);
 
       // Default to Why Infytel (displayOrder 1 or WHY_INFYTEL)
@@ -221,11 +228,15 @@ export default function App() {
   }, []);
 
   // Navigation handler
-  const handleNavigate = (route, sectionId = null) => {
+  const handleNavigate = (route, sectionId = null, practiceSlug = null) => {
     const nextRoute = ROUTE_PATHS[route] ? route : 'home';
     const nextPath = ROUTE_PATHS[nextRoute];
     if (window.location.pathname !== nextPath) {
       window.history.pushState({ route: nextRoute }, '', nextPath);
+    }
+
+    if (nextRoute === 'services') {
+      setServicesPractice(practiceSlug || 'all');
     }
 
     setCurrentRoute(nextRoute);
@@ -428,15 +439,16 @@ export default function App() {
               onNavigate={handleNavigate}
             />
 
-            {/* PRACTICES & SOLUTIONS (7 Practices, 31 Solutions) */}
-            <PracticesSection 
-              data={homeData?.practicesSection} 
-              onOpenQuote={handleOpenQuote}
-            />
-
             {/* EXCELLENCE FRAMEWORK (5 Stages Delivery Model) */}
             <ExcellenceFramework 
               data={homeData?.excellenceFramework} 
+              onOpenQuote={handleOpenQuote}
+            />
+
+            {/* PRACTICES & SOLUTIONS (4 Featured Service Pillars) */}
+            <PracticesSection 
+              data={homeData?.practicesSection} 
+              onNavigate={handleNavigate}
               onOpenQuote={handleOpenQuote}
             />
 
@@ -466,6 +478,24 @@ export default function App() {
           <main>
             <AboutPage 
               data={aboutData} 
+              onOpenQuote={handleOpenQuote} 
+            />
+          </main>
+        </>
+      ) : currentRoute === 'services' ? (
+        <>
+          <Navbar 
+            currentRoute={currentRoute}
+            onNavigate={handleNavigate}
+            onOpenQuote={handleOpenQuote}
+            isLiveApi={isLiveApi}
+            isDark={isDark}
+            onToggleTheme={() => setIsDark(!isDark)}
+          />
+          <main>
+            <ServicesPage 
+              data={servicesData} 
+              initialPractice={servicesPractice}
               onOpenQuote={handleOpenQuote} 
             />
           </main>

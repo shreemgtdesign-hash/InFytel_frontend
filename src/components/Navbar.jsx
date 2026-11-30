@@ -26,10 +26,10 @@ export default function Navbar({
     { name: 'Digital & Engineering', slug: 'digital-engineering', icon: Code, desc: 'Custom React & Node applications' },
   ];
 
-  const handleNav = (route, sectionId = null) => {
+  const handleNav = (route, sectionId = null, practiceSlug = null) => {
     setMobileMenuOpen(false);
     setServicesDropdown(false);
-    if (onNavigate) onNavigate(route, sectionId);
+    if (onNavigate) onNavigate(route, sectionId, practiceSlug);
   };
 
   return (
@@ -85,11 +85,16 @@ export default function Navbar({
             onMouseLeave={() => setServicesDropdown(false)}
           >
             <button 
-              onClick={() => handleNav('home', 'practices-section')}
-              className="flex items-center gap-1 text-slate-300 hover:text-white py-1 transition-colors"
+              onClick={() => handleNav('services')}
+              className={`relative flex items-center gap-1 py-1 transition-colors ${
+                currentRoute === 'services' ? 'text-white font-semibold' : 'text-slate-300 hover:text-white'
+              }`}
             >
               Services
               <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${servicesDropdown ? 'rotate-180 text-[#38BDF8]' : ''}`} />
+              {currentRoute === 'services' && (
+                <span className="absolute -bottom-1.5 left-1/2 transform -translate-x-1/2 w-1.5 h-1.5 bg-[#E12C2C] rounded-full shadow-[0_0_8px_#E12C2C]"></span>
+              )}
             </button>
 
             {/* Dropdown Menu */}
@@ -104,7 +109,7 @@ export default function Navbar({
                     return (
                       <button
                         key={p.slug}
-                        onClick={() => handleNav('home', `practice-${p.slug}`)}
+                        onClick={() => handleNav('services', null, p.slug)}
                         className="w-full flex items-start gap-3 p-2.5 rounded-xl text-left hover:bg-white/5 transition-colors group"
                       >
                         <div className="p-2 rounded-lg bg-slate-800 text-slate-300 group-hover:bg-[#E12C2C]/20 group-hover:text-[#E12C2C] transition-colors mt-0.5">
@@ -211,10 +216,10 @@ export default function Navbar({
             About Infytel
           </button>
           <button 
-            onClick={() => handleNav('home', 'practices-section')} 
-            className="block w-full text-left py-2 font-medium text-base text-slate-200"
+            onClick={() => handleNav('services')} 
+            className={`block w-full text-left py-2 font-medium text-base ${currentRoute === 'services' ? 'text-[#E12C2C]' : 'text-slate-200'}`}
           >
-            Services & Practices
+            Services &amp; Practices
           </button>
           <button 
             onClick={() => handleNav('career')} 

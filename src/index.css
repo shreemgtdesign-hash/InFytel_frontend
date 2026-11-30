@@ -680,6 +680,22 @@
   animation: careerOrbitPulse 4.2s ease-in-out infinite;
 }
 
+@keyframes servicePedestalFloat {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+    filter: brightness(1) drop-shadow(0 0 10px rgba(24, 164, 224, 0.16));
+  }
+  50% {
+    transform: translateY(-6px) scale(1.018);
+    filter: brightness(1.12) drop-shadow(0 0 22px rgba(56, 189, 248, 0.36));
+  }
+}
+
+.animate-service-pedestal-float {
+  animation: servicePedestalFloat 4.6s ease-in-out infinite;
+  will-change: transform, filter;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-human-hand-touch,
   .animate-ai-hand-touch,
@@ -695,7 +711,8 @@
   .animate-bulb-mote,
   .animate-vision-eye-bg,
   .animate-career-portal-float,
-  .animate-career-orbit-pulse {
+  .animate-career-orbit-pulse,
+  .animate-service-pedestal-float {
     animation: none !important;
   }
 }

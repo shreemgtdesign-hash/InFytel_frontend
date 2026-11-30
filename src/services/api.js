@@ -1756,6 +1756,548 @@ export async function submitCareerApplication(payload) {
   return json;
 }
 
+export const SERVICES_DEFAULT_DATA = {
+  "hero": {
+    "badge": "SERVICES",
+    "headline": "41 Solutions. One accountable technology partner.",
+    "subtitle": "Infytel Communications Ltd. is a leading information technology company providing industry-focused solutions integrated with leading-edge ICT to clients in government, financial services, real estate, hospitality and other sectors.",
+    "searchPlaceholder": "Search for solutions or business...",
+    "heroImageUrl": null,
+    "totalActiveServices": 41
+  },
+  "filters": {
+    "search": "",
+    "practice": "all",
+    "exploreButtonText": "Explore solution",
+    "practices": [
+      { "id": "09052b13-bd7d-49cf-a38d-95ccd8cc0d4a", "code": "01", "name": "AI & Automation", "slug": "ai-automation", "serviceCount": 3 },
+      { "id": "517dcefb-ed74-4daa-8a3d-34d29c3b45b6", "code": "02", "name": "Financial Technology", "slug": "financial-technology", "serviceCount": 4 },
+      { "id": "a9993d17-7018-48f1-a08e-8ade0dc0b195", "code": "03", "name": "Cloud & Data", "slug": "cloud-data", "serviceCount": 7 },
+      { "id": "aef6790b-2da1-421a-b8cd-c45e67e2cade", "code": "04", "name": "Cybersecurity", "slug": "cybersecurity", "serviceCount": 6 },
+      { "id": "7fa4fea7-7c35-48c8-adc9-ae2739ac9215", "code": "05", "name": "Enterprise & Collaboration", "slug": "enterprise-collaboration", "serviceCount": 9 },
+      { "id": "4838a0aa-43d1-4400-82ac-fc162e60430b", "code": "06", "name": "Infrastructure & Hardware", "slug": "infrastructure-hardware", "serviceCount": 3 },
+      { "id": "8a9a35dd-06b3-4213-b637-35eec2bae4dd", "code": "07", "name": "Digital & Engineering", "slug": "digital-engineering", "serviceCount": 9 }
+    ]
+  },
+  "pagination": { "total": 41, "returned": 41, "page": 1, "limit": 41 },
+  "services": [
+    {
+      "id": "d82a89da-4f7a-4a4e-aa19-05aa6778db85",
+      "name": "Custom Service Development",
+      "slug": "custom-service-development",
+      "subtitle": "We build software applications, platforms and workflow systems tailored to your business processes, users and growth plans.",
+      "shortSummary": "Bespoke enterprise web platforms, APIs, and digital workflows engineered around your exact business goals.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/custom-service-development.jpg",
+      "displayOrder": 1,
+      "isFeatured": true,
+      "practice": { "id": "8a9a35dd-06b3-4213-b637-35eec2bae4dd", "code": "07", "name": "Digital & Engineering", "slug": "digital-engineering" }
+    },
+    {
+      "id": "63af78f9-9980-4055-8936-f5c33730c9ad",
+      "name": "Website Development",
+      "slug": "website-development",
+      "subtitle": "High-converting, responsive corporate websites, CMS portals, and web storefronts.",
+      "shortSummary": "High-converting, responsive corporate websites, CMS portals, and web storefronts.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/website-development.jpg",
+      "displayOrder": 2,
+      "isFeatured": true,
+      "practice": { "id": "8a9a35dd-06b3-4213-b637-35eec2bae4dd", "code": "07", "name": "Digital & Engineering", "slug": "digital-engineering" }
+    },
+    {
+      "id": "1f66bed6-b7f7-4f4f-9b86-84ed29400b90",
+      "name": "Mobile App Development",
+      "slug": "mobile-app-development",
+      "subtitle": "Native iOS, Android, and cross-platform enterprise mobile apps with biometric security.",
+      "shortSummary": "Native iOS, Android, and cross-platform enterprise mobile apps with biometric security.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/mobile-app-development.jpg",
+      "displayOrder": 3,
+      "isFeatured": true,
+      "practice": { "id": "8a9a35dd-06b3-4213-b637-35eec2bae4dd", "code": "07", "name": "Digital & Engineering", "slug": "digital-engineering" }
+    },
+    {
+      "id": "53aef035-4904-4d89-b250-e8c7b4d33622",
+      "name": "SEO & Digital Marketing",
+      "slug": "seo-digital-marketing",
+      "subtitle": "Technical SEO, search growth strategy, analytics attribution, and qualified B2B demand generation.",
+      "shortSummary": "Technical SEO, search growth strategy, analytics attribution, and qualified B2B demand generation.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/seo-digital-marketing.jpg",
+      "displayOrder": 4,
+      "isFeatured": true,
+      "practice": { "id": "8a9a35dd-06b3-4213-b637-35eec2bae4dd", "code": "07", "name": "Digital & Engineering", "slug": "digital-engineering" }
+    },
+    {
+      "id": "db9d407a-bc8c-4572-b441-a90aaa24bb07",
+      "name": "Application Maintenance",
+      "slug": "application-maintenance",
+      "subtitle": "24/7 SLA bug resolution, dependency patching, uptime monitoring, and performance tuning.",
+      "shortSummary": "24/7 SLA bug resolution, dependency patching, uptime monitoring, and performance tuning.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/application-maintenance.jpg",
+      "displayOrder": 5,
+      "isFeatured": true,
+      "practice": { "id": "8a9a35dd-06b3-4213-b637-35eec2bae4dd", "code": "07", "name": "Digital & Engineering", "slug": "digital-engineering" }
+    },
+    {
+      "id": "9c4caf67-deee-4e32-a359-fb62452537d6",
+      "name": "System Re-Engineering",
+      "slug": "system-re-engineering",
+      "subtitle": "Modernizing monolithic legacy applications into modular, cloud-native architectures.",
+      "shortSummary": "Modernizing monolithic legacy applications into modular, cloud-native architectures.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/system-re-engineering.jpg",
+      "displayOrder": 6,
+      "isFeatured": true,
+      "practice": { "id": "8a9a35dd-06b3-4213-b637-35eec2bae4dd", "code": "07", "name": "Digital & Engineering", "slug": "digital-engineering" }
+    },
+    {
+      "id": "a789d3af-a06e-4b1b-8e0c-0fcdfce1453a",
+      "name": "Data Migration",
+      "slug": "data-migration",
+      "subtitle": "Zero-data-loss database, archive, and workload migration across legacy and modern cloud stacks.",
+      "shortSummary": "Zero-data-loss database, archive, and workload migration across legacy and modern cloud stacks.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/data-migration.jpg",
+      "displayOrder": 7,
+      "isFeatured": true,
+      "practice": { "id": "a9993d17-7018-48f1-a08e-8ade0dc0b195", "code": "03", "name": "Cloud & Data", "slug": "cloud-data" }
+    },
+    {
+      "id": "ff0ff97f-556b-4bdc-b660-70a36fd34c46",
+      "name": "Cloud Consulting",
+      "slug": "cloud-consulting",
+      "subtitle": "Strategic cloud readiness assessments, hybrid architecture blueprints, and FinOps governance.",
+      "shortSummary": "Strategic cloud readiness assessments, hybrid architecture blueprints, and FinOps governance.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/cloud-consulting.jpg",
+      "displayOrder": 8,
+      "isFeatured": true,
+      "practice": { "id": "a9993d17-7018-48f1-a08e-8ade0dc0b195", "code": "03", "name": "Cloud & Data", "slug": "cloud-data" }
+    },
+    {
+      "id": "53ef27d2-8c3c-48aa-8e30-851ee71344ef",
+      "name": "IT Infrastructure",
+      "slug": "it-infrastructure",
+      "subtitle": "Turnkey enterprise servers, data center racks, structured cabling, and core switching.",
+      "shortSummary": "Turnkey enterprise servers, data center racks, structured cabling, and core switching.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/it-infrastructure.jpg",
+      "displayOrder": 9,
+      "isFeatured": true,
+      "practice": { "id": "4838a0aa-43d1-4400-82ac-fc162e60430b", "code": "06", "name": "Infrastructure & Hardware", "slug": "infrastructure-hardware" }
+    },
+    {
+      "id": "711c64cb-0336-4e56-82eb-d8269ec96f9d",
+      "name": "Talent Acquisition & IT Staffing",
+      "slug": "talent-acquisition-staffing",
+      "subtitle": "Vetted software engineers, cloud architects, and cybersecurity specialists embedded into your teams.",
+      "shortSummary": "Vetted software engineers, cloud architects, and cybersecurity specialists embedded into your teams.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/talent-acquisition-staffing.jpg",
+      "displayOrder": 10,
+      "isFeatured": true,
+      "practice": { "id": "7fa4fea7-7c35-48c8-adc9-ae2739ac9215", "code": "05", "name": "Enterprise & Collaboration", "slug": "enterprise-collaboration" }
+    },
+    {
+      "id": "338630ad-f07a-4ddf-b25a-a66521e249d1",
+      "name": "Branding & Promotions",
+      "slug": "branding-promotions",
+      "subtitle": "Cohesive enterprise visual identity, product launch campaigns, and digital brand systems.",
+      "shortSummary": "Cohesive enterprise visual identity, product launch campaigns, and digital brand systems.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/branding-promotions.jpg",
+      "displayOrder": 11,
+      "isFeatured": true,
+      "practice": { "id": "8a9a35dd-06b3-4213-b637-35eec2bae4dd", "code": "07", "name": "Digital & Engineering", "slug": "digital-engineering" }
+    },
+    {
+      "id": "dcb58fde-3251-4a42-916e-c3a4deffad22",
+      "name": "IoT Services",
+      "slug": "iot-services",
+      "subtitle": "Connected smart facility sensors, fleet telemetry, IP surveillance, and real-time asset tracking.",
+      "shortSummary": "Connected smart facility sensors, fleet telemetry, IP surveillance, and real-time asset tracking.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/iot-services.jpg",
+      "displayOrder": 12,
+      "isFeatured": true,
+      "practice": { "id": "4838a0aa-43d1-4400-82ac-fc162e60430b", "code": "06", "name": "Infrastructure & Hardware", "slug": "infrastructure-hardware" }
+    },
+    {
+      "id": "eac07db2-b3b7-45c5-87e6-962074df1f3c",
+      "name": "Cybersecurity & IT Security",
+      "slug": "cybersecurity-it-security",
+      "subtitle": "Comprehensive perimeter firewalls, endpoint defense, SOC monitoring, and zero-trust hardening.",
+      "shortSummary": "Comprehensive perimeter firewalls, endpoint defense, SOC monitoring, and zero-trust hardening.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/cybersecurity-it-security.jpg",
+      "displayOrder": 13,
+      "isFeatured": true,
+      "practice": { "id": "aef6790b-2da1-421a-b8cd-c45e67e2cade", "code": "04", "name": "Cybersecurity", "slug": "cybersecurity" }
+    },
+    {
+      "id": "3439cafc-e200-4224-9ad7-c06b621fca65",
+      "name": "AI-Powered Chatbot",
+      "slug": "ai-powered-chatbot",
+      "subtitle": "Intelligent 24/7 conversational assistants integrated with WhatsApp, web, and enterprise CRM.",
+      "shortSummary": "Intelligent 24/7 conversational assistants integrated with WhatsApp, web, and enterprise CRM.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/ai-powered-chatbot.jpg",
+      "displayOrder": 14,
+      "isFeatured": true,
+      "practice": { "id": "09052b13-bd7d-49cf-a38d-95ccd8cc0d4a", "code": "01", "name": "AI & Automation", "slug": "ai-automation" }
+    },
+    {
+      "id": "c9a92682-f7a1-4905-aa01-48ada4265da0",
+      "name": "Anti-Money Laundering (AML) & Fraud Risk Management",
+      "slug": "aml-fraud-risk-management",
+      "subtitle": "Real-time transaction surveillance, sanction screening, and regulatory compliance.",
+      "shortSummary": "Real-time transaction surveillance, sanction screening, and regulatory compliance.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/aml-fraud-risk-management.jpg",
+      "displayOrder": 15,
+      "isFeatured": true,
+      "practice": { "id": "517dcefb-ed74-4daa-8a3d-34d29c3b45b6", "code": "02", "name": "Financial Technology", "slug": "financial-technology" }
+    },
+    {
+      "id": "a975ca76-cdd7-4e2b-bb2f-ee359a5f722d",
+      "name": "Business Process Automation",
+      "slug": "business-process-automation",
+      "subtitle": "Workflow bots automating high-volume, rule-based approvals, reconciliation, and data entry.",
+      "shortSummary": "Workflow bots automating high-volume, rule-based approvals, reconciliation, and data entry.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/business-process-automation.jpg",
+      "displayOrder": 16,
+      "isFeatured": true,
+      "practice": { "id": "09052b13-bd7d-49cf-a38d-95ccd8cc0d4a", "code": "01", "name": "AI & Automation", "slug": "ai-automation" }
+    },
+    {
+      "id": "9bd7a2af-3cea-45b1-85f8-ffcd94f62381",
+      "name": "Business Collaboration Solutions",
+      "slug": "business-collaboration-solutions",
+      "subtitle": "Unified Microsoft 365, cloud conferencing, intranets, and cross-branch communication suites.",
+      "shortSummary": "Unified Microsoft 365, cloud conferencing, intranets, and cross-branch communication suites.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/business-collaboration-solutions.jpg",
+      "displayOrder": 17,
+      "isFeatured": true,
+      "practice": { "id": "7fa4fea7-7c35-48c8-adc9-ae2739ac9215", "code": "05", "name": "Enterprise & Collaboration", "slug": "enterprise-collaboration" }
+    },
+    {
+      "id": "84986b64-c558-45b9-a2cc-a4f929c3bb56",
+      "name": "Cloud Backup & Recovery",
+      "slug": "cloud-backup-recovery",
+      "subtitle": "Automated immutable cloud backups and rapid disaster recovery failover for critical workloads.",
+      "shortSummary": "Automated immutable cloud backups and rapid disaster recovery failover for critical workloads.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/cloud-backup-recovery.jpg",
+      "displayOrder": 18,
+      "isFeatured": true,
+      "practice": { "id": "a9993d17-7018-48f1-a08e-8ade0dc0b195", "code": "03", "name": "Cloud & Data", "slug": "cloud-data" }
+    },
+    {
+      "id": "65871691-39f2-45fa-a144-cb91edadcbe4",
+      "name": "Cloud Data Integration",
+      "slug": "cloud-data-integration",
+      "subtitle": "Real-time ETL pipelines, API data hubs, and unified analytics synchronization across cloud silos.",
+      "shortSummary": "Real-time ETL pipelines, API data hubs, and unified analytics synchronization across cloud silos.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/cloud-data-integration.jpg",
+      "displayOrder": 19,
+      "isFeatured": true,
+      "practice": { "id": "a9993d17-7018-48f1-a08e-8ade0dc0b195", "code": "03", "name": "Cloud & Data", "slug": "cloud-data" }
+    },
+    {
+      "id": "05c68654-40e5-4a6a-8f57-2e97ed899fd2",
+      "name": "Card Solution",
+      "slug": "card-solution",
+      "subtitle": "End-to-end card issuance, smart EMV personalization, and contactless payment workflows.",
+      "shortSummary": "End-to-end card issuance, smart EMV personalization, and contactless payment workflows.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/card-solution.jpg",
+      "displayOrder": 20,
+      "isFeatured": true,
+      "practice": { "id": "517dcefb-ed74-4daa-8a3d-34d29c3b45b6", "code": "02", "name": "Financial Technology", "slug": "financial-technology" }
+    },
+    {
+      "id": "4ef4380e-169c-4403-a6ff-0226e22ea987",
+      "name": "Data Management & Analytics",
+      "slug": "data-management-analytics",
+      "subtitle": "Enterprise data governance, warehousing, and interactive BI dashboards for leadership.",
+      "shortSummary": "Enterprise data governance, warehousing, and interactive BI dashboards for leadership.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/data-management-analytics.jpg",
+      "displayOrder": 21,
+      "isFeatured": true,
+      "practice": { "id": "a9993d17-7018-48f1-a08e-8ade0dc0b195", "code": "03", "name": "Cloud & Data", "slug": "cloud-data" }
+    },
+    {
+      "id": "459336bc-6c87-4249-8fe8-283a8e65e6c4",
+      "name": "Document Management Solutions",
+      "slug": "document-management-solutions",
+      "subtitle": "Digitized records archiving, OCR indexing, approval workflows, and compliance retention.",
+      "shortSummary": "Digitized records archiving, OCR indexing, approval workflows, and compliance retention.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/document-management-solutions.jpg",
+      "displayOrder": 22,
+      "isFeatured": true,
+      "practice": { "id": "7fa4fea7-7c35-48c8-adc9-ae2739ac9215", "code": "05", "name": "Enterprise & Collaboration", "slug": "enterprise-collaboration" }
+    },
+    {
+      "id": "041461fb-9ae1-456f-b881-6b01c9bcd62a",
+      "name": "Veeam - Backup & Replication",
+      "slug": "veeam-backup-replication",
+      "subtitle": "Enterprise Veeam deployment for VMware, Hyper-V, physical servers, and cloud disaster recovery.",
+      "shortSummary": "Enterprise Veeam deployment for VMware, Hyper-V, physical servers, and cloud disaster recovery.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/veeam-backup-replication.jpg",
+      "displayOrder": 23,
+      "isFeatured": true,
+      "practice": { "id": "a9993d17-7018-48f1-a08e-8ade0dc0b195", "code": "03", "name": "Cloud & Data", "slug": "cloud-data" }
+    },
+    {
+      "id": "e6d853e3-daf2-4171-8249-8de04ddfb5dc",
+      "name": "Employee Productivity & ITSM",
+      "slug": "itsm-omnichannel-helpdesk",
+      "subtitle": "Freshservice-powered ITIL service desk and omnichannel ticketing for fast issue resolution.",
+      "shortSummary": "Freshservice-powered ITIL service desk and omnichannel ticketing for fast issue resolution.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/itsm-omnichannel-helpdesk.jpg",
+      "displayOrder": 24,
+      "isFeatured": true,
+      "practice": { "id": "7fa4fea7-7c35-48c8-adc9-ae2739ac9215", "code": "05", "name": "Enterprise & Collaboration", "slug": "enterprise-collaboration" }
+    },
+    {
+      "id": "45247077-93de-402c-86a1-9eb3db508e21",
+      "name": "Email Solution",
+      "slug": "email-solution",
+      "subtitle": "Secure enterprise email hosting, anti-phishing gateways, DLP encryption, and compliance archiving.",
+      "shortSummary": "Secure enterprise email hosting, anti-phishing gateways, DLP encryption, and compliance archiving.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/email-solution.jpg",
+      "displayOrder": 25,
+      "isFeatured": true,
+      "practice": { "id": "7fa4fea7-7c35-48c8-adc9-ae2739ac9215", "code": "05", "name": "Enterprise & Collaboration", "slug": "enterprise-collaboration" }
+    },
+    {
+      "id": "944c3402-1dd8-4e8b-83f9-b87f74d8c362",
+      "name": "Enterprise Technology Architecture",
+      "slug": "enterprise-technology-architecture",
+      "subtitle": "Holistic enterprise ICT blueprints unifying core applications, cloud, identity, and analytics.",
+      "shortSummary": "Holistic enterprise ICT blueprints unifying core applications, cloud, identity, and analytics.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/enterprise-technology-architecture.jpg",
+      "displayOrder": 26,
+      "isFeatured": true,
+      "practice": { "id": "7fa4fea7-7c35-48c8-adc9-ae2739ac9215", "code": "05", "name": "Enterprise & Collaboration", "slug": "enterprise-collaboration" }
+    },
+    {
+      "id": "a8bba115-2994-4c4a-b695-b96092eef683",
+      "name": "Fraud Risk Management",
+      "slug": "fraud-risk-management",
+      "subtitle": "Proactive behavioral scoring, card-present anomaly alerts, and multi-channel fraud interception.",
+      "shortSummary": "Proactive behavioral scoring, card-present anomaly alerts, and multi-channel fraud interception.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/fraud-risk-management.jpg",
+      "displayOrder": 27,
+      "isFeatured": true,
+      "practice": { "id": "517dcefb-ed74-4daa-8a3d-34d29c3b45b6", "code": "02", "name": "Financial Technology", "slug": "financial-technology" }
+    },
+    {
+      "id": "439ed34d-b3fd-4f2f-9314-ff046c70c30d",
+      "name": "HR Management Solution",
+      "slug": "hr-management-solution",
+      "subtitle": "Unified payroll, employee onboarding, leave workflows, performance KPIs, and self-service HR.",
+      "shortSummary": "Unified payroll, employee onboarding, leave workflows, performance KPIs, and self-service HR.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/hr-management-solution.jpg",
+      "displayOrder": 28,
+      "isFeatured": true,
+      "practice": { "id": "7fa4fea7-7c35-48c8-adc9-ae2739ac9215", "code": "05", "name": "Enterprise & Collaboration", "slug": "enterprise-collaboration" }
+    },
+    {
+      "id": "65981d94-d071-49cc-8923-acfc469fd186",
+      "name": "Identity Verification",
+      "slug": "identity-verification",
+      "subtitle": "Digital KYC, biometric onboarding, document authenticity checks, and BVN/NIN verification APIs.",
+      "shortSummary": "Digital KYC, biometric onboarding, document authenticity checks, and BVN/NIN verification APIs.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/identity-verification.jpg",
+      "displayOrder": 29,
+      "isFeatured": true,
+      "practice": { "id": "aef6790b-2da1-421a-b8cd-c45e67e2cade", "code": "04", "name": "Cybersecurity", "slug": "cybersecurity" }
+    },
+    {
+      "id": "8ccb303d-4c96-4416-a878-375a5de19e51",
+      "name": "IT Hardware & Accessories",
+      "slug": "it-hardware-accessories",
+      "subtitle": "Authorized enterprise procurement of laptops, workstations, printers, POS units, and peripherals.",
+      "shortSummary": "Authorized enterprise procurement of laptops, workstations, printers, POS units, and peripherals.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/it-hardware-accessories.jpg",
+      "displayOrder": 30,
+      "isFeatured": true,
+      "practice": { "id": "4838a0aa-43d1-4400-82ac-fc162e60430b", "code": "06", "name": "Infrastructure & Hardware", "slug": "infrastructure-hardware" }
+    },
+    {
+      "id": "cc9e6f3f-a080-4c67-a233-cf064c329a8e",
+      "name": "Microsoft Cloud & Infrastructure",
+      "slug": "microsoft-cloud-infrastructure",
+      "subtitle": "Azure cloud landing zones, Microsoft 365 identity governance, hybrid infrastructure, and virtualization.",
+      "shortSummary": "Azure cloud landing zones, Microsoft 365 identity governance, hybrid infrastructure, and virtualization.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/microsoft-cloud-infrastructure.jpg",
+      "displayOrder": 31,
+      "isFeatured": true,
+      "practice": { "id": "a9993d17-7018-48f1-a08e-8ade0dc0b195", "code": "03", "name": "Cloud & Data", "slug": "cloud-data" }
+    },
+    {
+      "id": "6ec0db5f-1bf3-45b0-b7e8-9686eb6b948e",
+      "name": "Network & Security Monitoring",
+      "slug": "network-security-monitoring",
+      "subtitle": "24/7 deep packet visibility, SD-WAN segmentation, intrusion detection, and real-time network telemetry.",
+      "shortSummary": "24/7 deep packet visibility, SD-WAN segmentation, intrusion detection, and real-time network telemetry.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/network-security-monitoring.jpg",
+      "displayOrder": 32,
+      "isFeatured": true,
+      "practice": { "id": "aef6790b-2da1-421a-b8cd-c45e67e2cade", "code": "04", "name": "Cybersecurity", "slug": "cybersecurity" }
+    },
+    {
+      "id": "04316c6d-b89c-4393-adff-10670339e101",
+      "name": "Next-Gen SIEM",
+      "slug": "next-gen-siem",
+      "subtitle": "AI-driven log correlation, automated SOC threat hunting, and real-time security incident response.",
+      "shortSummary": "AI-driven log correlation, automated SOC threat hunting, and real-time security incident response.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/next-gen-siem.jpg",
+      "displayOrder": 33,
+      "isFeatured": true,
+      "practice": { "id": "aef6790b-2da1-421a-b8cd-c45e67e2cade", "code": "04", "name": "Cybersecurity", "slug": "cybersecurity" }
+    },
+    {
+      "id": "1fc44d5c-5d37-4044-a37e-fcc3a5e23281",
+      "name": "Omni-Channel Financial Solution",
+      "slug": "omni-channel-financial-solution",
+      "subtitle": "Unified digital banking, core ledger orchestration, POS, mobile wallets, and agency banking channels.",
+      "shortSummary": "Unified digital banking, core ledger orchestration, POS, mobile wallets, and agency banking channels.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/omni-channel-financial-solution.jpg",
+      "displayOrder": 34,
+      "isFeatured": true,
+      "practice": { "id": "517dcefb-ed74-4daa-8a3d-34d29c3b45b6", "code": "02", "name": "Financial Technology", "slug": "financial-technology" }
+    },
+    {
+      "id": "b56ed91b-8434-4eec-a1ff-293528b0675f",
+      "name": "Omni-Channel Marketing",
+      "slug": "omni-channel-marketing",
+      "subtitle": "Integrated customer campaigns spanning WhatsApp, email automation, social media, and web personalization.",
+      "shortSummary": "Integrated customer campaigns spanning WhatsApp, email automation, social media, and web personalization.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/omni-channel-marketing.jpg",
+      "displayOrder": 35,
+      "isFeatured": true,
+      "practice": { "id": "8a9a35dd-06b3-4213-b637-35eec2bae4dd", "code": "07", "name": "Digital & Engineering", "slug": "digital-engineering" }
+    },
+    {
+      "id": "56ed32e6-6dab-4d22-9751-5b2ec4e34a98",
+      "name": "Omni-Channel Support",
+      "slug": "omni-channel-support",
+      "subtitle": "Unified customer support across email, WhatsApp, live chat, voice, and self-service help portals.",
+      "shortSummary": "Unified customer support across email, WhatsApp, live chat, voice, and self-service help portals.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/omni-channel-support.jpg",
+      "displayOrder": 36,
+      "isFeatured": true,
+      "practice": { "id": "7fa4fea7-7c35-48c8-adc9-ae2739ac9215", "code": "05", "name": "Enterprise & Collaboration", "slug": "enterprise-collaboration" }
+    },
+    {
+      "id": "2b442144-472a-4e9d-9494-ba46baf55f38",
+      "name": "Omni-Channel IT Services",
+      "slug": "omni-channel-it-services",
+      "subtitle": "Unified enterprise IT support across service desks, field engineers, cloud Ops, and remote assistance.",
+      "shortSummary": "Unified enterprise IT support across service desks, field engineers, cloud Ops, and remote assistance.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/omni-channel-it-services.jpg",
+      "displayOrder": 37,
+      "isFeatured": true,
+      "practice": { "id": "7fa4fea7-7c35-48c8-adc9-ae2739ac9215", "code": "05", "name": "Enterprise & Collaboration", "slug": "enterprise-collaboration" }
+    },
+    {
+      "id": "83fd5430-e12f-4b06-8163-45a47276143d",
+      "name": "Privileged Access Management",
+      "slug": "privileged-access-management",
+      "subtitle": "Zero-standing privileges, credential vaulting, session recording, and FIDO2 hardware MFA enforcement.",
+      "shortSummary": "Zero-standing privileges, credential vaulting, session recording, and FIDO2 hardware MFA enforcement.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/privileged-access-management.jpg",
+      "displayOrder": 38,
+      "isFeatured": true,
+      "practice": { "id": "aef6790b-2da1-421a-b8cd-c45e67e2cade", "code": "04", "name": "Cybersecurity", "slug": "cybersecurity" }
+    },
+    {
+      "id": "c2a3fccd-1d67-435e-8202-5d2c84c181eb",
+      "name": "Robotic Process Automation",
+      "slug": "robotic-process-automation",
+      "subtitle": "Intelligent software bots automating high-volume reconciliations, ERP updates, and multi-system workflows.",
+      "shortSummary": "Intelligent software bots automating high-volume reconciliations, ERP updates, and multi-system workflows.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/robotic-process-automation.jpg",
+      "displayOrder": 39,
+      "isFeatured": true,
+      "practice": { "id": "09052b13-bd7d-49cf-a38d-95ccd8cc0d4a", "code": "01", "name": "AI & Automation", "slug": "ai-automation" }
+    },
+    {
+      "id": "ceeb6abc-c392-4164-983b-7bc7dcf69f2c",
+      "name": "Software Testing & QA",
+      "slug": "software-testing-qa",
+      "subtitle": "Automated regression suites, API load testing, OWASP security scans, and structured release QA.",
+      "shortSummary": "Automated regression suites, API load testing, OWASP security scans, and structured release QA.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/software-testing-qa.jpg",
+      "displayOrder": 40,
+      "isFeatured": true,
+      "practice": { "id": "8a9a35dd-06b3-4213-b637-35eec2bae4dd", "code": "07", "name": "Digital & Engineering", "slug": "digital-engineering" }
+    },
+    {
+      "id": "61db4cd3-2982-40c1-ba6a-f4580b26a50c",
+      "name": "Unified Threat Management",
+      "slug": "unified-threat-management",
+      "subtitle": "All-in-one perimeter security appliances combining firewall, malware filtering, VPN, and web defense.",
+      "shortSummary": "All-in-one perimeter security appliances combining firewall, malware filtering, VPN, and web defense.",
+      "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/unified-threat-management.jpg",
+      "displayOrder": 41,
+      "isFeatured": true,
+      "practice": { "id": "aef6790b-2da1-421a-b8cd-c45e67e2cade", "code": "04", "name": "Cybersecurity", "slug": "cybersecurity" }
+    }
+  ],
+  "cta": {
+    "badge": "START A PROJECT",
+    "headline": "Start your dream project with Infytel",
+    "subtitle": "Besides our high-impact technology solutions, you get the expertise and support of passionate professionals committed to your success.",
+    "primaryButtonText": "Talk to an Expert",
+    "primaryButtonUrl": "/contact",
+    "secondaryButtonText": "View all services",
+    "secondaryButtonUrl": "/services",
+    "whatsappNumber": "2348144033103"
+  }
+};
+
+export async function getServicesData({ search = '', practice = 'all', page = 1, limit = 41 } = {}) {
+  const params = new URLSearchParams();
+  if (search && search.trim()) params.set('search', search.trim());
+  if (practice && practice !== 'all') params.set('practice', practice);
+  if (page) params.set('page', String(page));
+  if (limit) params.set('limit', String(limit));
+
+  const qs = params.toString();
+  try {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/services${qs ? `?${qs}` : ''}`, {}, 5000);
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    const json = await res.json();
+    if (json && json.success && json.data) {
+      return { data: json.data, isLive: true };
+    }
+  } catch (err) {
+    console.info('[Infytel API] Using cached Services data:', err.message);
+  }
+
+  // Fallback local search & practice filter
+  const q = search.trim().toLowerCase();
+  const filtered = SERVICES_DEFAULT_DATA.services.filter((svc) => {
+    const matchesPractice =
+      !practice || practice === 'all' || svc.practice?.slug === practice;
+    const matchesSearch =
+      !q ||
+      svc.name.toLowerCase().includes(q) ||
+      (svc.subtitle || '').toLowerCase().includes(q) ||
+      (svc.shortSummary || '').toLowerCase().includes(q) ||
+      (svc.practice?.name || '').toLowerCase().includes(q);
+    return matchesPractice && matchesSearch;
+  });
+
+  return {
+    data: {
+      ...SERVICES_DEFAULT_DATA,
+      filters: {
+        ...SERVICES_DEFAULT_DATA.filters,
+        search,
+        practice: practice || 'all',
+      },
+      pagination: {
+        total: filtered.length,
+        returned: filtered.length,
+        page: 1,
+        limit: filtered.length,
+      },
+      services: filtered,
+    },
+    isLive: false,
+  };
+}
+
 export async function getAboutData() {
   try {
     const res = await fetchWithTimeout(`${API_BASE_URL}/about`);
