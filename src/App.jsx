@@ -445,9 +445,10 @@ export default function App() {
               onOpenQuote={handleOpenQuote}
             />
 
-            {/* PRACTICES & SOLUTIONS (4 Featured Service Pillars) */}
+            {/* PRACTICES & SOLUTIONS (41 Services Left-Slide Showcase) */}
             <PracticesSection 
               data={homeData?.practicesSection} 
+              services={servicesData?.services}
               onNavigate={handleNavigate}
               onOpenQuote={handleOpenQuote}
             />

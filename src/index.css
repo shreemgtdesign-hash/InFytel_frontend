@@ -696,6 +696,70 @@
   will-change: transform, filter;
 }
 
+@keyframes cardSlideOutLeft {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-104%, 0, 0);
+  }
+}
+
+@keyframes cardSlideInRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(104%, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-slide-out-left {
+  animation: cardSlideOutLeft 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-slide-in-right {
+  animation: cardSlideInRight 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes cardSlideOutRight {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(104%, 0, 0);
+  }
+}
+
+@keyframes cardSlideInLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(-104%, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-slide-out-right {
+  animation: cardSlideOutRight 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-slide-in-left {
+  animation: cardSlideInLeft 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-human-hand-touch,
   .animate-ai-hand-touch,
@@ -712,7 +776,11 @@
   .animate-vision-eye-bg,
   .animate-career-portal-float,
   .animate-career-orbit-pulse,
-  .animate-service-pedestal-float {
+  .animate-service-pedestal-float,
+  .animate-slide-out-left,
+  .animate-slide-in-right,
+  .animate-slide-out-right,
+  .animate-slide-in-left {
     animation: none !important;
   }
 }
