@@ -128,7 +128,7 @@ export default function App() {
       descLines: [
         'Infytel Communications is a Lagos-based IT company',
         'delivering AI, fintech, cloud and cybersecurity solutions to',
-        "Africa's leading banks, government bodies and enterprises."
+        "global's leading banks, government bodies and enterprises."
       ],
       primaryCta: 'Explore Services',
       secondaryCta: 'Discover Infytel'
@@ -454,16 +454,9 @@ export default function App() {
             />
 
             {/* TESTIMONIALS */}
-            <Testimonials data={homeData?.testimonialsSection} />
+           
 
-            {/* LATEST NEWS & ARTICLES */}
-            <NewsSection data={homeData?.newsSection} />
-
-            {/* CTA BANNER */}
-            <CtaBanner 
-              data={homeData?.cta} 
-              onOpenQuote={handleOpenQuote}
-            />
+          
           </main>
         </>
       ) : currentRoute === 'about' ? (
