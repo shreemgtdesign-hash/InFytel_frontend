@@ -57,7 +57,7 @@ function ServiceCardMedia({ service }) {
   );
 }
 
-export default function ServicesPage({ data, initialPractice = 'all', onOpenQuote }) {
+export default function ServicesPage({ data, initialPractice = 'all', onNavigate, onOpenQuote }) {
   const [servicesData, setServicesData] = useState(data || SERVICES_DEFAULT_DATA);
   const [searchQuery, setSearchQuery] = useState('');
   const [activePractice, setActivePractice] = useState(initialPractice || 'all');
@@ -339,7 +339,13 @@ export default function ServicesPage({ data, initialPractice = 'all', onOpenQuot
               {servicesList.map((service) => (
                 <div
                   key={service.id || service.slug}
-                  onClick={() => setSelectedService(service)}
+                  onClick={() => {
+                    if (onNavigate && service.slug) {
+                      onNavigate('service-detail', null, service.slug);
+                    } else {
+                      setSelectedService(service);
+                    }
+                  }}
                   className="group relative rounded-2xl p-4 sm:p-5 bg-gradient-to-b from-[#0A1326] to-[#060C19] border border-white/[0.08] hover:border-[#18A4E0]/50 shadow-[0_12px_30px_rgba(0,0,0,0.45)] hover:shadow-[0_20px_44px_rgba(24,164,224,0.16)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between cursor-pointer overflow-hidden"
                 >
                   {/* Top Glow Highlight Line on Hover */}

@@ -16,6 +16,7 @@ import NewsSection from './components/NewsSection.jsx';
 import CtaBanner from './components/CtaBanner.jsx';
 import AboutPage from './components/AboutPage.jsx';
 import ServicesPage from './components/ServicesPage.jsx';
+import ServiceDetailPage from './components/ServiceDetailPage.jsx';
 import ContactPage from './components/ContactPage.jsx';
 import CareerPage from './components/CareerPage.jsx';
 import Footer from './components/Footer.jsx';
@@ -31,21 +32,34 @@ const ROUTE_PATHS = {
   contact: '/contact',
 };
 
-function getRouteFromLocation() {
-  if (typeof window === 'undefined') return 'home';
+function getNormalizedSegment() {
+  if (typeof window === 'undefined') return '/';
   const path = window.location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
   const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
-  const segment = path === '/' && hash ? `/${hash}` : path;
+  return path === '/' && hash ? `/${hash}` : path;
+}
 
+function getRouteFromLocation() {
+  const segment = getNormalizedSegment();
   if (segment === '/about') return 'about';
+  if (segment.startsWith('/services/') && segment.length > '/services/'.length) return 'service-detail';
   if (segment === '/services') return 'services';
   if (segment === '/career' || segment === '/careers') return 'career';
   if (segment === '/contact' || segment === '/contact-us') return 'contact';
   return 'home';
 }
 
+function getServiceSlugFromLocation() {
+  const segment = getNormalizedSegment();
+  if (segment.startsWith('/services/') && segment.length > '/services/'.length) {
+    return decodeURIComponent(segment.slice('/services/'.length));
+  }
+  return 'custom-service-development';
+}
+
 export default function App() {
-  const [currentRoute, setCurrentRoute] = useState(getRouteFromLocation); // 'home' | 'about' | 'services' | 'career' | 'contact'
+  const [currentRoute, setCurrentRoute] = useState(getRouteFromLocation); // 'home' | 'about' | 'services' | 'service-detail' | 'career' | 'contact'
+  const [selectedServiceSlug, setSelectedServiceSlug] = useState(getServiceSlugFromLocation);
   const [homeData, setHomeData] = useState(null);
   const [aboutData, setAboutData] = useState(null);
   const [servicesData, setServicesData] = useState(null);
@@ -177,7 +191,7 @@ export default function App() {
       id: 'why-infytel',
       title: 'Why Infytel',
       descLine1: '31 solution one trusted',
-      descLine2: 'technology partener',
+      descLine2: 'technology partner',
       icon: Sparkles,
       slidePillar: 'WHY_INFYTEL'
     },
@@ -222,13 +236,26 @@ export default function App() {
   useEffect(() => {
     const onPopState = () => {
       setCurrentRoute(getRouteFromLocation());
+      setSelectedServiceSlug(getServiceSlugFromLocation());
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   // Navigation handler
-  const handleNavigate = (route, sectionId = null, practiceSlug = null) => {
+  const handleNavigate = (route, sectionId = null, param = null) => {
+    if (route === 'service-detail') {
+      const slug = param || 'custom-service-development';
+      const detailPath = `/services/${encodeURIComponent(slug)}`;
+      if (window.location.pathname !== detailPath) {
+        window.history.pushState({ route: 'service-detail', slug }, '', detailPath);
+      }
+      setSelectedServiceSlug(slug);
+      setCurrentRoute('service-detail');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
     const nextRoute = ROUTE_PATHS[route] ? route : 'home';
     const nextPath = ROUTE_PATHS[nextRoute];
     if (window.location.pathname !== nextPath) {
@@ -236,7 +263,7 @@ export default function App() {
     }
 
     if (nextRoute === 'services') {
-      setServicesPractice(practiceSlug || 'all');
+      setServicesPractice(param || 'all');
     }
 
     setCurrentRoute(nextRoute);
@@ -490,6 +517,25 @@ export default function App() {
             <ServicesPage 
               data={servicesData} 
               initialPractice={servicesPractice}
+              onNavigate={handleNavigate}
+              onOpenQuote={handleOpenQuote} 
+            />
+          </main>
+        </>
+      ) : currentRoute === 'service-detail' ? (
+        <>
+          <Navbar 
+            currentRoute={currentRoute}
+            onNavigate={handleNavigate}
+            onOpenQuote={handleOpenQuote}
+            isLiveApi={isLiveApi}
+            isDark={isDark}
+            onToggleTheme={() => setIsDark(!isDark)}
+          />
+          <main>
+            <ServiceDetailPage 
+              slugOrId={selectedServiceSlug}
+              onNavigate={handleNavigate}
               onOpenQuote={handleOpenQuote} 
             />
           </main>

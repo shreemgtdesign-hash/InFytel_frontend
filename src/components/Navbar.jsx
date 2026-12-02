@@ -87,12 +87,14 @@ export default function Navbar({
             <button 
               onClick={() => handleNav('services')}
               className={`relative flex items-center gap-1 py-1 transition-colors ${
-                currentRoute === 'services' ? 'text-white font-semibold' : 'text-slate-300 hover:text-white'
+                currentRoute === 'services' || currentRoute === 'service-detail'
+                  ? 'text-white font-semibold'
+                  : 'text-slate-300 hover:text-white'
               }`}
             >
               Services
               <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${servicesDropdown ? 'rotate-180 text-[#38BDF8]' : ''}`} />
-              {currentRoute === 'services' && (
+              {(currentRoute === 'services' || currentRoute === 'service-detail') && (
                 <span className="absolute -bottom-1.5 left-1/2 transform -translate-x-1/2 w-1.5 h-1.5 bg-[#E12C2C] rounded-full shadow-[0_0_8px_#E12C2C]"></span>
               )}
             </button>

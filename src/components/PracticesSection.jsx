@@ -13,18 +13,26 @@ const LOCAL_IMAGE_FALLBACKS = {
   'seo-digital-marketing': seoMarketingImg,
 };
 
-function SlidePair({ service, displayIndex, onOpenQuote }) {
+function SlidePair({ service, displayIndex, onNavigate, onOpenQuote }) {
   const [imgErr, setImgErr] = useState(false);
   const localFallback = LOCAL_IMAGE_FALLBACKS[service.slug];
   const imgSrc = (!imgErr && service.heroImageUrl) || localFallback;
   const formattedNumber = String(displayIndex + 1).padStart(2, '0');
+
+  const handleOpenDetail = () => {
+    if (onNavigate && service.slug) {
+      onNavigate('service-detail', null, service.slug);
+    } else if (onOpenQuote) {
+      onOpenQuote(`Service Inquiry: ${service.name}`);
+    }
+  };
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-stretch">
       {/* LEFT CARD: Fixed-height 3D Service Artwork + Number Badge (zero layout shift) */}
       <div className="lg:col-span-4">
         <div
-          onClick={() => onOpenQuote && onOpenQuote(`Service Inquiry: ${service.name}`)}
+          onClick={handleOpenDetail}
           className="group relative h-[280px] sm:h-[320px] lg:h-[340px] w-full rounded-2xl overflow-hidden bg-[#040B1A] border border-white/[0.08] hover:border-[#18A4E0]/45 shadow-[0_18px_44px_rgba(0,0,0,0.55)] cursor-pointer transition-colors"
         >
           {/* Number Overlay Top Right (01..41) */}
@@ -89,7 +97,7 @@ function SlidePair({ service, displayIndex, onOpenQuote }) {
 
             <button
               type="button"
-              onClick={() => onOpenQuote && onOpenQuote(`Service Inquiry: ${service.name}`)}
+              onClick={handleOpenDetail}
               className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-[#18A4E0] hover:text-[#38BDF8] transition-colors group"
             >
               <span>Explore Service</span>
@@ -291,6 +299,7 @@ export default function PracticesSection({ services, onNavigate, onOpenQuote }) 
                 <SlidePair
                   service={outgoingService}
                   displayIndex={outgoingIdx}
+                  onNavigate={onNavigate}
                   onOpenQuote={onOpenQuote}
                 />
               </div>
@@ -310,6 +319,7 @@ export default function PracticesSection({ services, onNavigate, onOpenQuote }) 
               <SlidePair
                 service={currentService}
                 displayIndex={activeIdx}
+                onNavigate={onNavigate}
                 onOpenQuote={onOpenQuote}
               />
             </div>

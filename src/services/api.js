@@ -2298,6 +2298,325 @@ export async function getServicesData({ search = '', practice = 'all', page = 1,
   };
 }
 
+export const CUSTOM_SERVICE_DETAILS_DATA = {
+  "id": "d82a89da-4f7a-4a4e-aa19-05aa6778db85",
+  "name": "Custom Service Development",
+  "slug": "custom-service-development",
+  "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/custom-service-development.jpg",
+  "heroTitleLines": ["Custom Service", "Development"],
+  "subtitle": "Purpose-built business applications, portals and platforms designed for your processes, users and growth plans.",
+  "shortSummary": "Purpose-built business applications, portals and platforms designed for your processes, users and growth plans.",
+  "heroActions": {
+    "breadcrumbRoot": "SERVICES",
+    "primaryButtonText": "Request a demo",
+    "secondaryButtonText": "Explore all services"
+  },
+  "whatYouGet": {
+    "badge": "OFFERINGS & CAPABILITIES",
+    "headline": "What you get",
+    "paragraphs": [
+      "Off-the-shelf tools cannot always match your operation. We design and engineer secure custom software around your exact workflows, integrate it with existing systems and support it as your needs evolve — from discovery and UX to deployment and continuous improvement.",
+      "Our custom software development services focus on building solutions that align with your operations, improve productivity, and provide greater control over your business processes.",
+      "We work closely with you to understand your requirements and deliver software that grows alongside your organization."
+    ],
+    "deliverables": [
+      {
+        "code": "01",
+        "title": "Product discovery",
+        "description": "Workshops, user research and technical planning before development begins."
+      },
+      {
+        "code": "02",
+        "title": "Custom app engineering",
+        "description": "Secure, scalable web platforms and internal business tools."
+      },
+      {
+        "code": "03",
+        "title": "Systems integration",
+        "description": "APIs and connectors for ERP, CRM, payment and legacy platforms."
+      },
+      {
+        "code": "04",
+        "title": "Continuous evolution",
+        "description": "Measured releases, support and optimisation after launch."
+      }
+    ],
+    "howWeDeliverTitle": "HOW WE DELIVER",
+    "howWeDeliver": [
+      { "step": "01", "title": "Discover" },
+      { "step": "02", "title": "Design" },
+      { "step": "03", "title": "Build & integrate" },
+      { "step": "04", "title": "Test & launch" },
+      { "step": "05", "title": "Support & optimise" }
+    ]
+  },
+  "understanding": {
+    "badge": "IN DEPTH",
+    "headlinePrefix": "Understanding",
+    "headlineAccent": "Custom Software Development",
+    "headlineAccentLines": ["Custom Software", "Development"],
+    "subtitle": "A plain-language explanation of what it is, how it works and why it matters.",
+    "items": [
+      {
+        "step": "01",
+        "title": "What it is",
+        "description": "Custom software development is the process of creating software applications specifically tailored to a business's unique requirements. Instead of relying on generic, ready-made tools, businesses get solutions designed around their workflows, goals, and operations."
+      },
+      {
+        "step": "02",
+        "title": "How it works",
+        "description": "The process begins with understanding business requirements, followed by planning, UI/UX design, development, and testing. The software is then integrated with existing systems and deployed for everyday use, with ongoing maintenance and improvements as needed."
+      },
+      {
+        "step": "03",
+        "title": "Why it matters",
+        "description": "Custom software gives businesses greater flexibility, control, and efficiency. It eliminates unnecessary features, simplifies complex processes, and adapts as business needs evolve. This helps organizations improve productivity and build a stronger foundation for long-term growth."
+      }
+    ]
+  },
+  "atAGlance": {
+    "title": "At a glance",
+    "rows": [
+      { "label": "SOLUTION FAMILY", "value": "Custom Software & Enterprise Solutions" },
+      { "label": "COMPONENTS", "value": "6 building blocks" },
+      { "label": "DELIVERY", "value": "Discover, design, develop, integrate, test & deploy" },
+      { "label": "TYPICAL SECTORS", "value": "Healthcare, Banking, Retail, Education, Manufacturing, Logistics" },
+      { "label": "WORKS WITH", "value": "Web Applications, Mobile Apps, APIs, CRM, ERP, Cloud Platforms" }
+    ],
+    "quoteButtonText": "Get a tailored proposal"
+  },
+  "goodFit": {
+    "badge": "IS IT FOR YOU",
+    "headline": "A good fit if...",
+    "subtitle": "If several of these sound familiar, a short conversation will quickly show whether this solution is right for you.",
+    "items": [
+      "You receive many repetitive enquiries",
+      "You support customers on WhatsApp, web or mobile",
+      "You want after-hours service without extra headcount"
+    ]
+  },
+  "faqs": {
+    "badge": "FREQUENTLY ASKED QUESTIONS",
+    "headline": "Answers before you ask.",
+    "items": [
+      {
+        "question": "What is custom software development?",
+        "answer": "Software designed and built around the unique requirements of a business."
+      },
+      {
+        "question": "How long does a custom software project take?",
+        "answer": "The timeline depends on project complexity, required features, integrations, and development scope. A timeline can be estimated after understanding your requirements."
+      },
+      {
+        "question": "Can you develop software for our existing business processes?",
+        "answer": "Yes. We can develop solutions around your existing workflows and operational requirements."
+      }
+    ]
+  },
+  "cta": {
+    "badge": "LET'S BUILD TOGETHER",
+    "headline": "Start your dream project with Infytel",
+    "subtitle": "Besides our high-impact technology solutions, you get the expertise and support of passionate professionals committed to your success.",
+    "primaryButtonText": "Talk to an expert",
+    "whatsappButtonText": "WhatsApp us",
+    "whatsappNumber": "2348144033103"
+  }
+};
+
+export const WEBSITE_DEVELOPMENT_DETAILS_DATA = {
+  "id": "63af78f9-9980-4055-8936-f5c33730c9ad",
+  "name": "Website Development",
+  "slug": "website-development",
+  "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/website-development.jpg",
+  "heroTitleLines": ["Website", "Development"],
+  "subtitle": "Responsive corporate websites, customer portals and web platforms with strong UX, SEO and security foundations.",
+  "shortSummary": "Responsive corporate websites, customer portals and web platforms with strong UX, SEO and security foundations.",
+  "heroActions": {
+    "breadcrumbRoot": "SERVICES",
+    "primaryButtonText": "Request a demo",
+    "secondaryButtonText": "Explore all services"
+  },
+  "whatYouGet": {
+    "badge": "OFFERINGS & CAPABILITIES",
+    "headline": "What you get",
+    "paragraphs": [
+      "Your website is often the first interaction customers have with your business. A well-designed website does more than showcase your services — it builds credibility, communicates your brand identity, and turns visitors into potential customers.",
+      "Our website development services focus on creating visually engaging, user-friendly, and technically reliable websites tailored to your business objectives. We combine modern technologies, responsive layouts, and effective functionality to deliver websites that perform seamlessly across devices."
+    ],
+    "deliverables": [
+      {
+        "code": "01",
+        "title": "UX & interface design",
+        "description": "Clear journeys, accessible layouts and a consistent visual system."
+      },
+      {
+        "code": "02",
+        "title": "Responsive development",
+        "description": "High-quality experiences across mobile, tablet and desktop."
+      },
+      {
+        "code": "03",
+        "title": "CMS & content control",
+        "description": "Simple publishing tools for your internal team."
+      },
+      {
+        "code": "04",
+        "title": "Performance & SEO",
+        "description": "Technical foundations for speed, discoverability and measurement."
+      }
+    ],
+    "howWeDeliverTitle": "HOW WE DELIVER",
+    "howWeDeliver": CUSTOM_SERVICE_DETAILS_DATA.whatYouGet.howWeDeliver
+  },
+  "understanding": {
+    "badge": "IN DEPTH",
+    "headlinePrefix": "Understanding",
+    "headlineAccent": "Website Development",
+    "headlineAccentLines": ["Website", "Development"],
+    "subtitle": "A plain-language explanation of how websites are planned, designed, developed, and why they matter.",
+    "items": [
+      {
+        "step": "01",
+        "title": "What it is",
+        "description": "Website development is the process of creating and maintaining websites that help businesses establish their online presence. It involves designing website layouts, building interactive features, organizing content, and ensuring that everything works smoothly across different devices and browsers."
+      },
+      {
+        "step": "02",
+        "title": "How it works",
+        "description": "The process starts with understanding business requirements, defining the website structure, and creating the UI/UX design. Developers then build the website, integrate required functionalities, and optimize it for performance, responsiveness, and security."
+      },
+      {
+        "step": "03",
+        "title": "Why it matters",
+        "description": "A professional website helps businesses build credibility, reach wider audiences, and communicate their products and services effectively. It creates a central digital presence where customers can discover information, explore offerings, and connect with the business."
+      }
+    ]
+  },
+  "atAGlance": {
+    "title": "At a glance",
+    "rows": [
+      { "label": "SOLUTION FAMILY", "value": "Web Development & Digital Experiences" },
+      { "label": "COMPONENTS", "value": "6 building blocks" },
+      { "label": "DELIVERY", "value": "Plan, design, develop, test, deploy, maintain" },
+      { "label": "TYPICAL SECTORS", "value": "Corporate, Healthcare, Banking, Retail, Education, Hospitality" },
+      { "label": "WORKS WITH", "value": "HTML, CSS, JavaScript, CMS, APIs, Payment Gateways, CRM Platforms" }
+    ],
+    "quoteButtonText": "Get a tailored proposal"
+  },
+  "goodFit": CUSTOM_SERVICE_DETAILS_DATA.goodFit,
+  "faqs": {
+    "badge": "FREQUENTLY ASKED QUESTIONS",
+    "headline": "Answers before you ask.",
+    "items": [
+      {
+        "question": "How long does it take to develop a website?",
+        "answer": "The timeline depends on the website's complexity, number of pages, features, content, and integrations."
+      },
+      {
+        "question": "Will my website work on mobile devices?",
+        "answer": "Yes. Websites can be developed with responsive layouts to provide a consistent experience across smartphones, tablets, and desktops."
+      },
+      {
+        "question": "Can I update my website content myself?",
+        "answer": "Yes. A content management system can be implemented to help you manage text, images, pages, and other website content."
+      },
+      {
+        "question": "Do you provide website redesign services?",
+        "answer": "Yes. Existing websites can be redesigned to improve their appearance, usability, functionality, and performance."
+      }
+    ]
+  },
+  "cta": CUSTOM_SERVICE_DETAILS_DATA.cta
+};
+
+const SERVICE_DETAIL_OVERRIDES = {
+  "custom-service-development": CUSTOM_SERVICE_DETAILS_DATA,
+  "d82a89da-4f7a-4a4e-aa19-05aa6778db85": CUSTOM_SERVICE_DETAILS_DATA,
+  "website-development": WEBSITE_DEVELOPMENT_DETAILS_DATA,
+  "63af78f9-9980-4055-8936-f5c33730c9ad": WEBSITE_DEVELOPMENT_DETAILS_DATA,
+};
+
+/** Return curated design copy & layout overrides for a service slug or UUID, if present. */
+export function getServiceDetailOverride(slugOrId) {
+  if (!slugOrId) return CUSTOM_SERVICE_DETAILS_DATA;
+  return SERVICE_DETAIL_OVERRIDES[slugOrId] || null;
+}
+
+function buildFallbackServiceDetails(slugOrId) {
+  const override = getServiceDetailOverride(slugOrId);
+  if (override) return override;
+  const base = SERVICES_DEFAULT_DATA.services.find(
+    (s) => s.slug === slugOrId || s.id === slugOrId
+  ) || SERVICES_DEFAULT_DATA.services[0];
+
+  return {
+    ...base,
+    fullDescription: base.subtitle || base.shortSummary,
+    heroActions: {
+      breadcrumbRoot: 'SERVICES',
+      primaryButtonText: 'Request a demo',
+      secondaryButtonText: 'Explore all services',
+    },
+    whatYouGet: {
+      badge: 'OFFERINGS & CAPABILITIES',
+      headline: 'What you get',
+      description: base.subtitle || base.shortSummary,
+      deliverables: [
+        { code: '01', title: 'Discovery & Architecture', description: `Business requirements scoping and resilient technical architecture for ${base.name}.` },
+        { code: '02', title: 'End-to-End Implementation', description: 'Production-ready deployment built around security, reliability, and enterprise scalability.' },
+        { code: '03', title: 'Systems Integration', description: 'Seamless integration with existing enterprise APIs, databases, and operational tools.' },
+        { code: '04', title: 'Continuous Optimization', description: 'Proactive monitoring, SLA support, and iterative enhancements after go-live.' },
+      ],
+      howWeDeliverTitle: 'HOW WE DELIVER',
+      howWeDeliver: CUSTOM_SERVICE_DETAILS_DATA.whatYouGet.howWeDeliver,
+    },
+    understanding: {
+      badge: 'IN DEPTH',
+      headline: `Understanding ${base.name}`,
+      subtitle: 'A plain-language explanation of what it is, how it works and why it matters.',
+      items: [
+        { step: '01', title: 'What it is', description: base.subtitle || base.shortSummary },
+        { step: '02', title: 'How it works', description: `Our engineers assess your existing environment, architect the ${base.name} blueprint, deploy in controlled milestones, and integrate with your core workflows.` },
+        { step: '03', title: 'Why it matters', description: `${base.name} reduces operational bottlenecks, strengthens compliance and security posture, and delivers measurable ROI as your organization grows.` },
+      ],
+    },
+    atAGlance: {
+      title: 'At a glance',
+      includes: 'Strategy, Architecture, Deployment, Integration & Support',
+      suitableFor: 'Enterprises & Mid-Market',
+      practiceArea: base.practice?.name || 'Enterprise ICT',
+      keyCapabilities: base.shortSummary,
+      targetIndustries: 'Financial Services, Government, Hospitality',
+      quoteButtonText: 'Get a tailored proposal',
+    },
+    goodFit: CUSTOM_SERVICE_DETAILS_DATA.goodFit,
+    faqs: {
+      badge: 'FREQUENTLY ASKED QUESTIONS',
+      headline: 'Answers before you ask.',
+      items: [
+        { question: `What does Infytel include in ${base.name}?`, answer: 'Every engagement covers discovery, solution design, implementation, testing, staff training, and post-launch SLA support.' },
+        { question: 'How long does initial implementation take?', answer: 'Typical delivery spans 4–12 weeks depending on scope, compliance checks, and third-party integrations.' },
+        { question: 'Do you provide ongoing support and maintenance?', answer: 'Yes. We provide 24/7 monitoring, scheduled health reviews, and dedicated technical account management.' },
+      ],
+    },
+    cta: CUSTOM_SERVICE_DETAILS_DATA.cta,
+  };
+}
+
+export async function getServiceDetails(slugOrId) {
+  try {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/services/${encodeURIComponent(slugOrId)}`, {}, 5000);
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    const json = await res.json();
+    if (json && json.success && json.data) {
+      return { data: json.data, isLive: true };
+    }
+  } catch (err) {
+    console.info('[Infytel API] Using cached Service Details data:', err.message);
+  }
+  return { data: buildFallbackServiceDetails(slugOrId), isLive: false };
+}
+
 export async function getAboutData() {
   try {
     const res = await fetchWithTimeout(`${API_BASE_URL}/about`);
