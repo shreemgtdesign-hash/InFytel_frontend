@@ -342,21 +342,33 @@ export default function ServiceDetailPage({ slugOrId, onNavigate, onOpenQuote })
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             {/* Left: 01, 02, 03 */}
             <div className="lg:col-span-7 space-y-8">
-              {understandingItems.map((item) => (
-                <div key={item.step || item.title} className="flex items-start gap-4 sm:gap-5">
-                  <div className="w-9 h-9 rounded-lg bg-[#00A3E0] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(0,163,224,0.4)] mt-0.5">
-                    {item.step}
+              {understandingItems.map((item) => {
+                const descList = Array.isArray(item.descriptions)
+                  ? item.descriptions
+                  : [item.description].filter(Boolean);
+                return (
+                  <div key={item.step || item.title} className="flex items-start gap-4 sm:gap-5">
+                    <div className="w-9 h-9 rounded-lg bg-[#00A3E0] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(0,163,224,0.4)] mt-0.5">
+                      {item.step}
+                    </div>
+                    <div>
+                      <h3 className="text-base sm:text-lg font-bold text-white mb-2">
+                        {item.title}
+                      </h3>
+                      <div className="space-y-3">
+                        {descList.map((desc, dIdx) => (
+                          <p
+                            key={dIdx}
+                            className="text-xs sm:text-[13.5px] text-slate-300/80 leading-[1.7]"
+                          >
+                            {desc}
+                          </p>
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="text-base sm:text-lg font-bold text-white mb-2">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs sm:text-[13.5px] text-slate-300/80 leading-[1.7]">
-                      {item.description}
-                    </p>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             {/* Right: At a glance Card */}

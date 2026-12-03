@@ -2529,11 +2529,463 @@ export const WEBSITE_DEVELOPMENT_DETAILS_DATA = {
   "cta": CUSTOM_SERVICE_DETAILS_DATA.cta
 };
 
+export const SEO_DIGITAL_MARKETING_DETAILS_DATA = {
+  "id": "53aef035-4904-4d89-b250-e8c7b4d33622",
+  "name": "SEO & Digital Marketing",
+  "slug": "seo-digital-marketing",
+  "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/seo-digital-marketing.jpg",
+  "heroTitleLines": ["SEO & Digital", "Marketing"],
+  "subtitle": "Strategic SEO, social, paid media and content campaigns that grow your brand and pipeline.",
+  "shortSummary": "Strategic SEO, social, paid media and content campaigns that grow your brand and pipeline.",
+  "heroActions": {
+    "breadcrumbRoot": "SERVICES",
+    "primaryButtonText": "Request a demo",
+    "secondaryButtonText": "Explore all services"
+  },
+  "whatYouGet": {
+    "badge": "OFFERINGS & CAPABILITIES",
+    "headline": "What you get",
+    "paragraphs": [
+      "Having a strong online presence is essential for businesses looking to reach new customers and build lasting relationships. SEO and digital marketing help businesses connect with the right audience, improve brand awareness, and generate valuable opportunities.",
+      "Our SEO and digital marketing services focus on improving your website's visibility, strengthening your brand presence, and creating targeted marketing strategies that support your business objectives. We combine search optimization, content strategy, social media marketing, and performance-driven campaigns to deliver meaningful digital results."
+    ],
+    "deliverables": [
+      {
+        "code": "01",
+        "title": "SEO & content",
+        "description": "Rank for the searches your customers make, with content that converts."
+      },
+      {
+        "code": "02",
+        "title": "Paid media",
+        "description": "Google, Meta and LinkedIn campaigns optimised for ROI."
+      },
+      {
+        "code": "03",
+        "title": "Social media management",
+        "description": "Consistent brand presence, community and influencer reach."
+      },
+      {
+        "code": "04",
+        "title": "Analytics & attribution",
+        "description": "Clear reporting on leads, conversions and cost per acquisition."
+      }
+    ],
+    "howWeDeliverTitle": "HOW WE DELIVER",
+    "howWeDeliver": CUSTOM_SERVICE_DETAILS_DATA.whatYouGet.howWeDeliver
+  },
+  "understanding": {
+    "badge": "IN DEPTH",
+    "headlinePrefix": "Understanding",
+    "headlineAccent": "SEO & Digital Marketing",
+    "headlineAccentLines": ["SEO &", "Digital Marketing"],
+    "subtitle": "A plain-language explanation of how SEO and digital marketing work, how businesses use them, and why they matter.",
+    "items": [
+      {
+        "step": "01",
+        "title": "What it is",
+        "descriptions": [
+          "SEO and digital marketing are strategies that help businesses improve their online visibility, reach potential customers, and promote their products or services through digital channels.",
+          "SEO focuses on improving a website's visibility in organic search results, while digital marketing includes activities such as social media marketing, paid advertising, content marketing, and email campaigns."
+        ]
+      },
+      {
+        "step": "02",
+        "title": "How it works",
+        "description": "The process begins with understanding business goals, identifying target audiences, and researching relevant keywords and market opportunities. Based on these insights, strategies are developed across search engines, social media, content platforms, and paid advertising channels."
+      },
+      {
+        "step": "03",
+        "title": "Why it matters",
+        "description": "A strong digital marketing strategy helps businesses reach wider audiences, build brand awareness, and attract potential customers. It improves online discoverability and creates opportunities to generate leads, increase engagement, and drive conversions."
+      }
+    ]
+  },
+  "atAGlance": {
+    "title": "At a glance",
+    "rows": [
+      { "label": "SOLUTION FAMILY", "value": "Digital Marketing & Online Growth" },
+      { "label": "COMPONENTS", "value": "6 building blocks" },
+      { "label": "DELIVERY", "value": "Analyze, strategize, execute, monitor, optimize, report" },
+      { "label": "TYPICAL SECTORS", "value": "Healthcare, Banking, Retail, Education, Real Estate, Hospitality" },
+      { "label": "WORKS WITH", "value": "Google Search, Google Ads, Meta Ads, Instagram, LinkedIn, Analytics, Email Marketing" }
+    ],
+    "quoteButtonText": "Get a tailored proposal"
+  },
+  "goodFit": {
+    "badge": "IS IT FOR YOU",
+    "headline": "A good fit if...",
+    "subtitle": "If several of these sound familiar, a short conversation will quickly show whether this solution is right for you.",
+    "items": [
+      "You need a digital product built or modernised",
+      "Your current systems are hard to maintain",
+      "You want a reliable team from idea to launch"
+    ]
+  },
+  "faqs": {
+    "badge": "FREQUENTLY ASKED QUESTIONS",
+    "headline": "Answers before you ask.",
+    "items": [
+      {
+        "question": "What is the difference between SEO and digital marketing?",
+        "answer": "SEO focuses on improving a website's visibility in organic search engine results, while digital marketing includes a wider range of online marketing activities such as social media, paid advertising, email marketing, and content marketing."
+      },
+      {
+        "question": "How long does SEO take to show results?",
+        "answer": "SEO is a long-term strategy. Results depend on competition, website condition, industry, keywords, and the effectiveness of optimization activities. Meaningful improvements generally take several months."
+      },
+      {
+        "question": "Can digital marketing help generate leads?",
+        "answer": "Yes. Targeted advertising, SEO, content marketing, and social media campaigns can help attract relevant audiences and generate business enquiries."
+      }
+    ]
+  },
+  "cta": CUSTOM_SERVICE_DETAILS_DATA.cta
+};
+
+export const APPLICATION_MAINTENANCE_DETAILS_DATA = {
+  "id": "db9d407a-bc8c-4572-b441-a90aaa24bb07",
+  "name": "Application Maintenance",
+  "slug": "application-maintenance",
+  "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/application-maintenance.jpg",
+  "heroTitleLines": ["Application Maintenance"],
+  "subtitle": "Proactive monitoring, fixes, upgrades and enhancements for business-critical web and enterprise applications.",
+  "shortSummary": "Proactive monitoring, fixes, upgrades and enhancements for business-critical web and enterprise applications.",
+  "heroActions": {
+    "breadcrumbRoot": "SERVICES",
+    "primaryButtonText": "Request a demo",
+    "secondaryButtonText": "Explore all services"
+  },
+  "whatYouGet": {
+    "badge": "OFFERINGS & CAPABILITIES",
+    "headline": "What you get",
+    "paragraphs": [
+      "Software applications require continuous attention to remain efficient, secure, and compatible with changing technologies. Without proper maintenance, applications can experience performance issues, technical errors, security vulnerabilities, and compatibility challenges.",
+      "Our application maintenance services focus on monitoring, updating, troubleshooting, and improving existing applications to ensure their continued reliability. We help businesses reduce technical disruptions, improve application performance, and maintain a smooth user experience."
+    ],
+    "deliverables": [
+      {
+        "code": "01",
+        "title": "Corrective support",
+        "description": "Structured triage and resolution for application defects and incidents."
+      },
+      {
+        "code": "02",
+        "title": "Preventive maintenance",
+        "description": "Dependency, security and compatibility updates before issues escalate."
+      },
+      {
+        "code": "03",
+        "title": "Performance optimisation",
+        "description": "Monitoring and tuning for speed, reliability and capacity."
+      },
+      {
+        "code": "04",
+        "title": "Enhancement releases",
+        "description": "A planned pipeline of improvements driven by user needs."
+      }
+    ],
+    "howWeDeliverTitle": "HOW WE DELIVER",
+    "howWeDeliver": CUSTOM_SERVICE_DETAILS_DATA.whatYouGet.howWeDeliver
+  },
+  "understanding": {
+    "badge": "IN DEPTH",
+    "headlinePrefix": "Understanding",
+    "headlineAccent": "Application Maintenance",
+    "headlineAccentLines": ["Application", "Maintenance"],
+    "subtitle": "A plain-language explanation of how software applications are maintained, improved, and why ongoing maintenance matters.",
+    "items": [
+      {
+        "step": "01",
+        "title": "What it is",
+        "descriptions": [
+          "Application maintenance is the process of monitoring, updating, troubleshooting, and improving existing software applications to ensure they continue functioning effectively.",
+          "It includes fixing bugs, addressing security vulnerabilities, improving performance, updating software components, and adapting applications to changing technologies and business requirements."
+        ]
+      },
+      {
+        "step": "02",
+        "title": "How it works",
+        "description": "The process begins with evaluating the existing application and identifying technical issues, performance limitations, and maintenance requirements. Based on the assessment, maintenance activities are planned and prioritized."
+      },
+      {
+        "step": "03",
+        "title": "Why it matters",
+        "description": "Without regular maintenance, applications can become outdated, vulnerable to security risks, and less efficient. These issues can affect user experience, disrupt business operations, and increase technical costs."
+      }
+    ]
+  },
+  "atAGlance": {
+    "title": "At a glance",
+    "rows": [
+      { "label": "SOLUTION FAMILY", "value": "Application Support & Maintenance" },
+      { "label": "COMPONENTS", "value": "6 building blocks" },
+      { "label": "DELIVERY", "value": "Assess, monitor, troubleshoot, update, test, optimize" },
+      { "label": "TYPICAL SECTORS", "value": "Banking, Healthcare, Retail, Education, Manufacturing, Logistics" },
+      { "label": "WORKS WITH", "value": "Web Applications, Mobile Apps, Enterprise Software, Databases, APIs, Cloud Platforms" }
+    ],
+    "quoteButtonText": "Get a tailored proposal"
+  },
+  "goodFit": SEO_DIGITAL_MARKETING_DETAILS_DATA.goodFit,
+  "faqs": {
+    "badge": "FREQUENTLY ASKED QUESTIONS",
+    "headline": "Answers before you ask.",
+    "items": [
+      {
+        "question": "What is application maintenance?",
+        "answer": "Application maintenance involves updating, monitoring, troubleshooting, and improving existing software applications to ensure their continued performance, reliability, and security."
+      },
+      {
+        "question": "Why is application maintenance important?",
+        "answer": "Regular maintenance helps prevent technical issues, improve application performance, address security vulnerabilities, and maintain compatibility with changing technologies."
+      },
+      {
+        "question": "What types of application maintenance do you provide?",
+        "answer": "Maintenance can include corrective, preventive, adaptive, and perfective maintenance, depending on the application's requirements."
+      },
+      {
+        "question": "Can you maintain applications developed by another company?",
+        "answer": "Yes. Existing applications can be assessed to understand their architecture, technology stack, and maintenance requirements before support begins."
+      }
+    ]
+  },
+  "cta": CUSTOM_SERVICE_DETAILS_DATA.cta
+};
+
+export const SYSTEM_REENGINEERING_DETAILS_DATA = {
+  "id": "9c4caf67-deee-4e32-a359-fb62452537d6",
+  "name": "System Re-Engineering",
+  "slug": "system-re-engineering",
+  "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/system-re-engineering.jpg",
+  "heroTitleLines": ["System Re-Engineering"],
+  "subtitle": "Application modernisation, architecture redesign and controlled migration for ageing business systems.",
+  "shortSummary": "Application modernisation, architecture redesign and controlled migration for ageing business systems.",
+  "heroActions": {
+    "breadcrumbRoot": "SERVICES",
+    "primaryButtonText": "Request a demo",
+    "secondaryButtonText": "Explore all services"
+  },
+  "whatYouGet": {
+    "badge": "OFFERINGS & CAPABILITIES",
+    "headline": "What you get",
+    "paragraphs": [
+      "As businesses grow, their technology requirements change. Older software systems may become difficult to maintain, slower to operate, or incompatible with modern technologies. System re-engineering helps organizations overcome these challenges without necessarily replacing their entire technology infrastructure.",
+      "Our approach focuses on evaluating existing systems, identifying limitations, and implementing improvements that make applications more efficient, flexible, and reliable. We help businesses extend the value of their existing technology while preparing their systems for future demands."
+    ],
+    "deliverables": [
+      {
+        "code": "01",
+        "title": "Legacy assessment",
+        "description": "Map dependencies, risks, technical debt and business-critical functions."
+      },
+      {
+        "code": "02",
+        "title": "Architecture redesign",
+        "description": "Modular structures and modern patterns suited to your roadmap."
+      },
+      {
+        "code": "03",
+        "title": "Controlled modernisation",
+        "description": "Phased delivery that protects continuity and critical operations."
+      },
+      {
+        "code": "04",
+        "title": "Knowledge transfer",
+        "description": "Documentation, testing and enablement for internal teams."
+      }
+    ],
+    "howWeDeliverTitle": "HOW WE DELIVER",
+    "howWeDeliver": CUSTOM_SERVICE_DETAILS_DATA.whatYouGet.howWeDeliver
+  },
+  "understanding": {
+    "badge": "IN DEPTH",
+    "headlinePrefix": "Understanding",
+    "headlineAccent": "System ReEngineering",
+    "headlineAccentLines": ["System", "ReEngineering"],
+    "subtitle": "A plain-language explanation of how existing software systems are analyzed, modernized, and improved to meet changing business needs.",
+    "items": [
+      {
+        "step": "01",
+        "title": "What it is",
+        "description": "System re-engineering is the process of examining, restructuring, and improving existing software systems to make them more efficient, reliable, and maintainable. It focuses on enhancing existing technology rather than always building an entirely new system."
+      },
+      {
+        "step": "02",
+        "title": "How it works",
+        "description": "The process begins with assessing the existing system, identifying technical limitations, and understanding business requirements. Based on the findings, a modernization strategy is developed to improve application architecture, code quality, databases, and integrations."
+      },
+      {
+        "step": "03",
+        "title": "Why it matters",
+        "description": "Outdated systems can limit business growth, increase maintenance costs, and create performance challenges. System re-engineering helps address these issues by improving efficiency, reducing technical complexity, and making applications easier to maintain."
+      }
+    ]
+  },
+  "atAGlance": {
+    "title": "At a glance",
+    "rows": [
+      { "label": "SOLUTION FAMILY", "value": "System Re-Engineering" },
+      { "label": "COMPONENTS", "value": "6 building blocks" },
+      { "label": "DELIVERY", "value": "Plan, design, develop, test, deploy, maintain" },
+      { "label": "TYPICAL SECTORS", "value": "Corporate, Healthcare, Banking, Retail, Education, Hospitality" },
+      { "label": "WORKS WITH", "value": "HTML, CSS, JavaScript, CMS, APIs, Payment Gateways, CRM Platforms" }
+    ],
+    "quoteButtonText": "Get a tailored proposal"
+  },
+  "goodFit": SEO_DIGITAL_MARKETING_DETAILS_DATA.goodFit,
+  "faqs": {
+    "badge": "FREQUENTLY ASKED QUESTIONS",
+    "headline": "Answers before you ask.",
+    "items": [
+      {
+        "question": "What is system re-engineering?",
+        "answer": "System re-engineering is the process of analyzing, modifying, restructuring, and improving existing software systems to enhance their performance, functionality, maintainability, and compatibility with modern technologies."
+      },
+      {
+        "question": "Why does a business need system re-engineering?",
+        "answer": "Businesses may need system re-engineering when their existing applications become outdated, difficult to maintain, inefficient, or unable to support changing operational requirements."
+      },
+      {
+        "question": "Do we need to replace our entire existing software system?",
+        "answer": "Not necessarily. Re-engineering can improve specific components, applications, databases, or system architectures without requiring a complete replacement."
+      },
+      {
+        "question": "Will system re-engineering affect our existing data?",
+        "answer": "A properly planned re-engineering process includes data protection, validation, and testing to help maintain data integrity throughout the transformation."
+      }
+    ]
+  },
+  "cta": CUSTOM_SERVICE_DETAILS_DATA.cta
+};
+
+export const DATA_MIGRATION_DETAILS_DATA = {
+  "id": "a789d3af-a06e-4b1b-8e0c-0fcdfce1453a",
+  "name": "Data Migration",
+  "slug": "data-migration",
+  "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/data-migration.jpg",
+  "heroTitleLines": ["Data Migration"],
+  "subtitle": "Planned, validated migration between applications, databases, data centres and cloud platforms.",
+  "shortSummary": "Planned, validated migration between applications, databases, data centres and cloud platforms.",
+  "heroActions": {
+    "breadcrumbRoot": "SERVICES",
+    "primaryButtonText": "Request a demo",
+    "secondaryButtonText": "Explore all services"
+  },
+  "whatYouGet": {
+    "badge": "OFFERINGS & CAPABILITIES",
+    "headline": "What you get",
+    "paragraphs": [
+      "Migration is more than copying records. We profile source data, map and transform it, rehearse the move and validate every outcome. Clear cutover plans, reconciliation and rollback procedures help protect continuity throughout the transition.",
+      "You get a migration plan that defines source-to-target mappings, validation checks, ownership and the sequence of the move. Trial runs expose issues before cutover, while reconciliation reports and a documented fallback approach give your team evidence to review before accepting the migrated data into everyday use."
+    ],
+    "deliverables": [
+      {
+        "code": "01",
+        "title": "Discovery & profiling",
+        "description": "Understand data quality, volumes, relationships and dependencies."
+      },
+      {
+        "code": "02",
+        "title": "Mapping & transformation",
+        "description": "Convert structures and formats while preserving business meaning."
+      },
+      {
+        "code": "03",
+        "title": "Rehearsal & cutover",
+        "description": "Test migrations, downtime windows and rollback plans before go-live."
+      },
+      {
+        "code": "04",
+        "title": "Validation & reconciliation",
+        "description": "Verify completeness, accuracy and application behaviour after migration."
+      }
+    ],
+    "howWeDeliverTitle": "HOW WE DELIVER",
+    "howWeDeliver": CUSTOM_SERVICE_DETAILS_DATA.whatYouGet.howWeDeliver
+  },
+  "understanding": {
+    "badge": "IN DEPTH",
+    "headlinePrefix": "Understanding",
+    "headlineAccent": "Data migration",
+    "headlineAccentLines": ["Data migration"],
+    "subtitle": "A plain-language explanation of what this solution is, how it works and why it matters.",
+    "items": [
+      {
+        "step": "01",
+        "title": "What it is",
+        "description": "Migration is more than copying records. We profile source data, map and transform it, rehearse the move and validate every outcome. Clear cutover plans, reconciliation and rollback procedures help protect continuity throughout the transition."
+      },
+      {
+        "step": "02",
+        "title": "How it works",
+        "description": "We start by assessing your current environment and goals, then design, configure and integrate Data Migration around how your teams work — covering discovery & profiling, mapping & transformation, rehearsal & cutover — before testing and going live with support."
+      },
+      {
+        "step": "03",
+        "title": "Why it matters",
+        "description": "1. Planned, validated migration between applications, databases, data centres and cloud platforms. Clients typically see Validated data quality before and after the move, Controlled cutover with tested fallback plans, Traceable reconciliation across every migration stage."
+      }
+    ]
+  },
+  "atAGlance": {
+    "title": "At a glance",
+    "rows": [
+      { "label": "SOLUTION FAMILY", "value": "Cloud & Data" },
+      { "label": "COMPONENTS", "value": "4 building blocks" },
+      { "label": "DELIVERY", "value": "Discover, design, build, test, support" },
+      { "label": "TYPICAL SECTORS", "value": "Corporate, Healthcare, Banking, Retail, Education, Hospitality" },
+      { "label": "WORKS WITH", "value": "ETL Tools, SQL, Data Mapping, Data Transformation, Cloud Platforms, APIs, Database Management Systems" }
+    ],
+    "quoteButtonText": "Get a tailored proposal"
+  },
+  "goodFit": {
+    "badge": "IS IT FOR YOU",
+    "headline": "A good fit if...",
+    "subtitle": "If several of these sound familiar, a short conversation will quickly show whether this solution is right for you.",
+    "items": [
+      "Your data sits in disconnected systems",
+      "A data loss or outage would halt your business",
+      "Leaders wait too long for reliable reports"
+    ]
+  },
+  "faqs": {
+    "badge": "FREQUENTLY ASKED QUESTIONS",
+    "headline": "Answers before you ask.",
+    "items": [
+      {
+        "question": "What is data migration?",
+        "answer": "Migration is more than copying records. We profile source data, map and transform it, rehearse the move and validate every outcome. Clear cutover plans, reconciliation and rollback procedures help protect continuity throughout the transition."
+      },
+      {
+        "question": "Why does a business need data migration?",
+        "answer": "Planned, validated migration between applications, databases, data centres and cloud platforms. It helps organisations reduce risk, cut manual effort and grow without adding complexity."
+      },
+      {
+        "question": "Can it work with our existing systems?",
+        "answer": "Yes. We assess your current applications and infrastructure first, then integrate or extend them instead of replacing what already works."
+      },
+      {
+        "question": "How long does implementation take?",
+        "answer": "Most projects go live in a few weeks to a few months depending on scope. You get a clear plan and timeline after a free consultation."
+      }
+    ]
+  },
+  "cta": CUSTOM_SERVICE_DETAILS_DATA.cta
+};
+
 const SERVICE_DETAIL_OVERRIDES = {
   "custom-service-development": CUSTOM_SERVICE_DETAILS_DATA,
   "d82a89da-4f7a-4a4e-aa19-05aa6778db85": CUSTOM_SERVICE_DETAILS_DATA,
   "website-development": WEBSITE_DEVELOPMENT_DETAILS_DATA,
   "63af78f9-9980-4055-8936-f5c33730c9ad": WEBSITE_DEVELOPMENT_DETAILS_DATA,
+  "seo-digital-marketing": SEO_DIGITAL_MARKETING_DETAILS_DATA,
+  "53aef035-4904-4d89-b250-e8c7b4d33622": SEO_DIGITAL_MARKETING_DETAILS_DATA,
+  "application-maintenance": APPLICATION_MAINTENANCE_DETAILS_DATA,
+  "db9d407a-bc8c-4572-b441-a90aaa24bb07": APPLICATION_MAINTENANCE_DETAILS_DATA,
+  "system-re-engineering": SYSTEM_REENGINEERING_DETAILS_DATA,
+  "9c4caf67-deee-4e32-a359-fb62452537d6": SYSTEM_REENGINEERING_DETAILS_DATA,
+  "data-migration": DATA_MIGRATION_DETAILS_DATA,
+  "a789d3af-a06e-4b1b-8e0c-0fcdfce1453a": DATA_MIGRATION_DETAILS_DATA,
 };
 
 /** Return curated design copy & layout overrides for a service slug or UUID, if present. */
