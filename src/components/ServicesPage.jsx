@@ -63,11 +63,22 @@ export default function ServicesPage({ data, initialPractice = 'all', onNavigate
   const [activePractice, setActivePractice] = useState(initialPractice || 'all');
   const [fetching, setFetching] = useState(false);
   const [selectedService, setSelectedService] = useState(null);
-  const [smallGearRotation, setSmallGearRotation] = useState(0);
+  const [gearRotation, setGearRotation] = useState(0);
+  const [isGearTurning, setIsGearTurning] = useState(false);
 
   const isFirstMount = useRef(true);
+  const pulseTimeoutRef = useRef(null);
 
-  // Rotate small gear smoothly by 45 degrees every 3 seconds while big gear stays still
+  const stepGears = () => {
+    setGearRotation((prev) => prev + 45);
+    setIsGearTurning(true);
+    if (pulseTimeoutRef.current) clearTimeout(pulseTimeoutRef.current);
+    pulseTimeoutRef.current = setTimeout(() => {
+      setIsGearTurning(false);
+    }, 1000);
+  };
+
+  // Rotate small gear (+45deg) and meshing big gear (-45deg) on load and every 3 seconds
   useEffect(() => {
     if (
       typeof window !== 'undefined' &&
@@ -75,10 +86,13 @@ export default function ServicesPage({ data, initialPractice = 'all', onNavigate
     ) {
       return;
     }
-    const timer = setInterval(() => {
-      setSmallGearRotation((prev) => prev + 45);
-    }, 3000);
-    return () => clearInterval(timer);
+    const initialKick = setTimeout(stepGears, 850);
+    const timer = setInterval(stepGears, 3000);
+    return () => {
+      clearTimeout(initialKick);
+      clearInterval(timer);
+      if (pulseTimeoutRef.current) clearTimeout(pulseTimeoutRef.current);
+    };
   }, []);
 
   useEffect(() => {
@@ -198,39 +212,69 @@ export default function ServicesPage({ data, initialPractice = 'all', onNavigate
               </div>
             </div>
 
-            {/* Right Column: Dual Gears Banner (Big gear still, small gear +45° every 3s) + Two Stat Cards */}
+            {/* Right Column: Dual Gears Banner (Floating, glowing & counter-rotating every 3s) + Two Stat Cards */}
             <div className="lg:col-span-5 flex flex-col items-center">
               <div
-                className="relative w-full max-w-[320px] sm:max-w-[350px] aspect-[1.16/1] mb-4 animate-hero-scale-in"
+                onClick={stepGears}
+                title="Click to spin gears"
+                className="relative w-full max-w-[320px] sm:max-w-[350px] aspect-[1.16/1] mb-4 animate-hero-scale-in cursor-pointer group"
                 style={{ animationDelay: '180ms' }}
               >
-                {/* Ambient Cyan Aura Behind Gears */}
+                {/* Orbital Dashed Ring Behind Gears */}
+                <div className="absolute inset-3 rounded-full border border-dashed border-[#18A4E0]/25 animate-spin-slow pointer-events-none" />
+
+                {/* Ambient Cyan Aura Behind Gears (Pulses brighter during turns) */}
                 <div
-                  className="absolute inset-4 rounded-full blur-3xl opacity-45 pointer-events-none"
+                  className={`absolute inset-4 rounded-full blur-3xl animate-career-orbit-pulse pointer-events-none transition-opacity duration-500 ${
+                    isGearTurning ? 'opacity-80' : 'opacity-50 group-hover:opacity-75'
+                  }`}
                   style={{
                     background:
-                      'radial-gradient(circle, rgba(24, 164, 224, 0.42) 0%, transparent 72%)',
+                      'radial-gradient(circle, rgba(24, 164, 224, 0.5) 0%, transparent 72%)',
                   }}
                 />
 
-                {/* Big Gear Image - stays completely still */}
-                <img
-                  src={bigServiceGearImg}
-                  alt="Infytel Enterprise Solutions Big Gear"
-                  className="absolute right-0 top-0 w-[66%] aspect-[1312/1346] object-contain z-10 pointer-events-none drop-shadow-[0_0_22px_rgba(24,164,224,0.28)]"
-                />
+                {/* Coupled Floating Assembly so both meshing gears float together */}
+                <div className="relative w-full h-full animate-floating transition-transform duration-500 group-hover:scale-[1.04]">
+                  {/* Gear Mesh Contact Energy Glow */}
+                  <div
+                    className={`absolute left-[43%] top-[47%] -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full blur-xl pointer-events-none z-15 transition-all duration-500 ${
+                      isGearTurning
+                        ? 'opacity-95 scale-125 bg-[#38BDF8]/65'
+                        : 'opacity-35 scale-90 bg-[#18A4E0]/35'
+                    }`}
+                  />
 
-                {/* Small Gear Image - rotates smoothly 45 degrees every 3 seconds */}
-                <img
-                  src={smallServiceGearImg}
-                  alt="Infytel Enterprise Solutions Small Gear"
-                  style={{
-                    transform: `rotate(${smallGearRotation}deg)`,
-                    transformOrigin: '51.3% 52.6%',
-                    transition: 'transform 1000ms cubic-bezier(0.22, 1, 0.36, 1)',
-                  }}
-                  className="absolute left-[4%] bottom-[2%] w-[49%] aspect-[950/975] object-contain z-20 pointer-events-none drop-shadow-[0_0_18px_rgba(24,164,224,0.34)]"
-                />
+                  {/* Big Gear Image - spins -45deg in sync with small gear */}
+                  <img
+                    src={bigServiceGearImg}
+                    alt="Infytel Enterprise Solutions Big Gear"
+                    style={{
+                      transform: `rotate(${-gearRotation}deg)`,
+                      transformOrigin: '51.3% 52.6%',
+                      transition: 'transform 1000ms cubic-bezier(0.22, 1, 0.36, 1), filter 500ms ease',
+                      filter: isGearTurning
+                        ? 'drop-shadow(0 0 28px rgba(56, 189, 248, 0.55))'
+                        : 'drop-shadow(0 0 20px rgba(24, 164, 224, 0.28))',
+                    }}
+                    className="absolute right-0 top-0 w-[66%] aspect-[1312/1346] object-contain z-10 pointer-events-none"
+                  />
+
+                  {/* Small Gear Image - rotates smoothly 45 degrees every 3 seconds */}
+                  <img
+                    src={smallServiceGearImg}
+                    alt="Infytel Enterprise Solutions Small Gear"
+                    style={{
+                      transform: `rotate(${gearRotation}deg)`,
+                      transformOrigin: '51.3% 52.6%',
+                      transition: 'transform 1000ms cubic-bezier(0.22, 1, 0.36, 1), filter 500ms ease',
+                      filter: isGearTurning
+                        ? 'drop-shadow(0 0 26px rgba(56, 189, 248, 0.62))'
+                        : 'drop-shadow(0 0 18px rgba(24, 164, 224, 0.34))',
+                    }}
+                    className="absolute left-[4%] bottom-[2%] w-[49%] aspect-[950/975] object-contain z-20 pointer-events-none"
+                  />
+                </div>
               </div>
 
               {/* 2 Compact Stat Cards ("41 Solutions" + "60+ Brand Served") */}

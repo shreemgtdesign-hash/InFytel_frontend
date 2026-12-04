@@ -2973,6 +2973,444 @@ export const DATA_MIGRATION_DETAILS_DATA = {
   "cta": CUSTOM_SERVICE_DETAILS_DATA.cta
 };
 
+export const CLOUD_CONSULTING_DETAILS_DATA = {
+  "id": "ff0ff97f-556b-4bdc-b660-70a36fd34c46",
+  "name": "Cloud Consulting",
+  "slug": "cloud-consulting",
+  "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/cloud-consulting.jpg",
+  "heroTitleLines": ["Cloud Consulting"],
+  "subtitle": "Cloud strategy, architecture, cost planning and migration guidance aligned to your business priorities.",
+  "shortSummary": "Cloud strategy, architecture, cost planning and migration guidance aligned to your business priorities.",
+  "heroActions": {
+    "breadcrumbRoot": "SERVICES",
+    "primaryButtonText": "Request a demo",
+    "secondaryButtonText": "Explore all services"
+  },
+  "whatYouGet": {
+    "badge": "OFFERINGS & CAPABILITIES",
+    "headline": "What you get",
+    "paragraphs": [
+      "We help you decide what belongs in the cloud, which model fits and how to move safely. Our consultants assess workloads, security, compliance and operating costs, then create an actionable roadmap your teams can implement with confidence.",
+      "The outcome is a practical set of recommendations covering workload placement, security responsibilities, operating costs and migration priorities. We help translate those decisions into a phased plan with clear dependencies and governance, so your team can assess trade-offs and move forward with an informed view of the work involved."
+    ],
+    "deliverables": [
+      {
+        "code": "01",
+        "title": "Cloud readiness",
+        "description": "Assess applications, infrastructure, skills and operational constraints."
+      },
+      {
+        "code": "02",
+        "title": "Target architecture",
+        "description": "Design secure public, private or hybrid cloud landing zones."
+      },
+      {
+        "code": "03",
+        "title": "Migration roadmap",
+        "description": "Prioritise workloads and sequence moves around business risk."
+      },
+      {
+        "code": "04",
+        "title": "Cost & governance",
+        "description": "FinOps, policies and controls for accountable cloud operations."
+      }
+    ],
+    "howWeDeliverTitle": "HOW WE DELIVER",
+    "howWeDeliver": CUSTOM_SERVICE_DETAILS_DATA.whatYouGet.howWeDeliver
+  },
+  "understanding": {
+    "badge": "IN DEPTH",
+    "headlinePrefix": "Understanding",
+    "headlineAccent": "Cloud Consulting",
+    "headlineAccentLines": ["Cloud Consulting"],
+    "subtitle": "A plain-language explanation of what this solution is, how it works and why it matters.",
+    "items": [
+      {
+        "step": "01",
+        "title": "What it is",
+        "description": "We help you decide what belongs in the cloud, which model fits and how to move safely. Our consultants assess workloads, security, compliance and operating costs, then create an actionable roadmap your teams can implement with confidence."
+      },
+      {
+        "step": "02",
+        "title": "How it works",
+        "description": "We start by assessing your current environment and goals, then design, configure and integrate Cloud Consulting around how your teams work — covering cloud readiness, target architecture, migration roadmap — before testing and going live with support."
+      },
+      {
+        "step": "03",
+        "title": "Why it matters",
+        "description": "Cloud strategy, architecture, cost planning and migration guidance aligned to your business priorities. Clients typically see Clear cloud decisions tied to business value, Secure governance and controls from the start, Practical a phased roadmap your team can execute."
+      }
+    ]
+  },
+  "atAGlance": {
+    "title": "At a glance",
+    "rows": [
+      { "label": "SOLUTION FAMILY", "value": "Cloud & Data" },
+      { "label": "COMPONENTS", "value": "4 building blocks" },
+      { "label": "DELIVERY", "value": "Plan, design, develop, test, deploy, maintain" },
+      { "label": "TYPICAL SECTORS", "value": "Corporate, Healthcare, Banking, Retail, Education, Hospitality" },
+      { "label": "WORKS WITH", "value": "AWS, Microsoft Azure, Google Cloud, Cloud Architecture, DevOps, Kubernetes, Cloud Security" }
+    ],
+    "quoteButtonText": "Get a tailored proposal"
+  },
+  "goodFit": DATA_MIGRATION_DETAILS_DATA.goodFit,
+  "faqs": {
+    "badge": "FREQUENTLY ASKED QUESTIONS",
+    "headline": "Answers before you ask.",
+    "items": [
+      {
+        "question": "What is cloud consulting?",
+        "answer": "We help you decide what belongs in the cloud, which model fits and how to move safely. Our consultants assess workloads, security, compliance and operating costs, then create an actionable roadmap your teams can implement with confidence."
+      },
+      {
+        "question": "Why does a business need cloud consulting?",
+        "answer": "Cloud strategy, architecture, cost planning and migration guidance aligned to your business priorities. It helps organisations reduce risk, cut manual effort and grow without adding complexity."
+      },
+      {
+        "question": "Can it work with our existing systems?",
+        "answer": "Yes. We assess your current applications and infrastructure first, then integrate or extend them instead of replacing what already works."
+      },
+      {
+        "question": "How long does implementation take?",
+        "answer": "Most projects go live in a few weeks to a few months depending on scope. You get a clear plan and timeline after a free consultation."
+      }
+    ]
+  },
+  "cta": CUSTOM_SERVICE_DETAILS_DATA.cta
+};
+
+export const IT_INFRASTRUCTURE_DETAILS_DATA = {
+  "id": "53ef27d2-8c3c-48aa-8e30-851ee71344ef",
+  "name": "IT Infrastructure",
+  "slug": "it-infrastructure",
+  "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/it-infrastructure.jpg",
+  "heroTitleLines": ["IT Infrastructure"],
+  "subtitle": "Design, deployment and support for compute, storage, networking, virtualisation and hybrid infrastructure.",
+  "shortSummary": "Design, deployment and support for compute, storage, networking, virtualisation and hybrid infrastructure.",
+  "heroActions": {
+    "breadcrumbRoot": "SERVICES",
+    "primaryButtonText": "Request a demo",
+    "secondaryButtonText": "Explore all services"
+  },
+  "whatYouGet": {
+    "badge": "OFFERINGS & CAPABILITIES",
+    "headline": "What you get",
+    "paragraphs": [
+      "We build resilient infrastructure around your workloads, locations and growth plans. From assessment and architecture to procurement, implementation and documentation, every layer is designed for availability, security and manageable operations.",
+      "Your environment is planned around capacity, resilience and the way your teams will operate it day to day. Configuration, connectivity and recovery considerations are tested before handover, with documentation that clarifies how the components fit together and what routine administration and future expansion will require."
+    ],
+    "deliverables": [
+      {
+        "code": "01",
+        "title": "Compute & storage",
+        "description": "Right-sized server, virtualisation and storage architectures."
+      },
+      {
+        "code": "02",
+        "title": "Enterprise networking",
+        "description": "Secure LAN, WAN, wireless and data-centre connectivity."
+      },
+      {
+        "code": "03",
+        "title": "Hybrid environments",
+        "description": "Integrated on-premise and cloud infrastructure operations."
+      },
+      {
+        "code": "04",
+        "title": "Deployment & documentation",
+        "description": "Configured, tested and handed over with operational runbooks."
+      }
+    ],
+    "howWeDeliverTitle": "HOW WE DELIVER",
+    "howWeDeliver": CUSTOM_SERVICE_DETAILS_DATA.whatYouGet.howWeDeliver
+  },
+  "understanding": {
+    "badge": "IN DEPTH",
+    "headlinePrefix": "Understanding",
+    "headlineAccent": "IT Infrastructure",
+    "headlineAccentLines": ["IT Infrastructure"],
+    "subtitle": "A plain-language explanation of what this solution is, how it works and why it matters.",
+    "items": [
+      {
+        "step": "01",
+        "title": "What it is",
+        "description": "We build resilient infrastructure around your workloads, locations and growth plans. From assessment and architecture to procurement, implementation and documentation, every layer is designed for availability, security and manageable operations."
+      },
+      {
+        "step": "02",
+        "title": "How it works",
+        "description": "We start by assessing your current environment and goals, then design, configure and integrate IT Infrastructure around how your teams work — covering compute & storage, enterprise networking, hybrid environments — before testing and going live with support."
+      },
+      {
+        "step": "03",
+        "title": "Why it matters",
+        "description": "Design, deployment and support for compute, storage, networking, virtualisation and hybrid infrastructure. Clients typically see Resilient foundations for critical operations, Right-sized infrastructure matched to real demand, Supported by local implementation specialists."
+      }
+    ]
+  },
+  "atAGlance": {
+    "title": "At a glance",
+    "rows": [
+      { "label": "SOLUTION FAMILY", "value": "IT Consulting & Digital Transformation" },
+      { "label": "COMPONENTS", "value": "4 building blocks" },
+      { "label": "DELIVERY", "value": "Assess, strategize, plan, implement, optimize" },
+      { "label": "TYPICAL SECTORS", "value": "Corporate, Healthcare, Banking, Retail, Education, Hospitality" },
+      { "label": "WORKS WITH", "value": "IT Strategy, Enterprise Architecture, Business Analysis, System Integration, Cybersecurity, Digital Transformation, Project Management" }
+    ],
+    "quoteButtonText": "Get a tailored proposal"
+  },
+  "goodFit": {
+    "badge": "IS IT FOR YOU",
+    "headline": "A good fit if...",
+    "subtitle": "If several of these sound familiar, a short conversation will quickly show whether this solution is right for you.",
+    "items": [
+      "You need certified, genuine hardware and licences",
+      "Your infrastructure is ageing or hard to scale",
+      "You want one accountable partner for supply and support"
+    ]
+  },
+  "faqs": {
+    "badge": "FREQUENTLY ASKED QUESTIONS",
+    "headline": "Answers before you ask.",
+    "items": [
+      {
+        "question": "What is it infrastructure?",
+        "answer": "We build resilient infrastructure around your workloads, locations and growth plans. From assessment and architecture to procurement, implementation and documentation, every layer is designed for availability, security and manageable operations."
+      },
+      {
+        "question": "Why does a business need it infrastructure?",
+        "answer": "Design, deployment and support for compute, storage, networking, virtualisation and hybrid infrastructure. It helps organisations reduce risk, cut manual effort and grow without adding complexity."
+      },
+      {
+        "question": "Can it work with our existing systems?",
+        "answer": "Yes. We assess your current applications and infrastructure first, then integrate or extend them instead of replacing what already works."
+      },
+      {
+        "question": "How long does implementation take?",
+        "answer": "Most projects go live in a few weeks to a few months depending on scope. You get a clear plan and timeline after a free consultation."
+      }
+    ]
+  },
+  "cta": CUSTOM_SERVICE_DETAILS_DATA.cta
+};
+
+export const TALENT_ACQUISITION_DETAILS_DATA = {
+  "id": "711c64cb-0336-4e56-82eb-d8269ec96f9d",
+  "name": "Talent Acquisition & Staff Augmentation",
+  "slug": "talent-acquisition-staffing",
+  "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/talent-acquisition-staffing.jpg",
+  "heroTitleLines": ["Talent Acquisition &", "Staff Augmentation"],
+  "subtitle": "Skilled IT recruitment and flexible staff augmentation for projects, managed teams and specialist roles.",
+  "shortSummary": "Skilled IT recruitment and flexible staff augmentation for projects, managed teams and specialist roles.",
+  "heroActions": {
+    "breadcrumbRoot": "SERVICES",
+    "primaryButtonText": "Request a demo",
+    "secondaryButtonText": "Explore all services"
+  },
+  "whatYouGet": {
+    "badge": "OFFERINGS & CAPABILITIES",
+    "headline": "What you get",
+    "paragraphs": [
+      "Close critical skills gaps without slowing your roadmap. We source and screen technology professionals, support permanent recruitment and provide flexible specialists who work with your internal team under clear delivery expectations.",
+      "We clarify the skills, responsibilities and working arrangements required before matching candidates to your team. Technical screening and onboarding support help establish a suitable fit, while agreed communication and review points keep the engagement aligned with your project priorities as staffing needs change."
+    ],
+    "deliverables": [
+      {
+        "code": "01",
+        "title": "Specialist recruitment",
+        "description": "Role definition, sourcing, technical screening and shortlisting."
+      },
+      {
+        "code": "02",
+        "title": "Flexible augmentation",
+        "description": "Add individual experts or coordinated teams for your delivery needs."
+      },
+      {
+        "code": "03",
+        "title": "Onboarding support",
+        "description": "Structured integration into your tools, processes and working practices."
+      },
+      {
+        "code": "04",
+        "title": "Performance alignment",
+        "description": "Clear responsibilities, communication and engagement reviews."
+      }
+    ],
+    "howWeDeliverTitle": "HOW WE DELIVER",
+    "howWeDeliver": CUSTOM_SERVICE_DETAILS_DATA.whatYouGet.howWeDeliver
+  },
+  "understanding": {
+    "badge": "IN DEPTH",
+    "headlinePrefix": "Understanding",
+    "headlineAccent": "Talent Acquisition & Staff Augmentation",
+    "headlineAccentLines": ["Talent Acquisition & Staff", "Augmentation"],
+    "subtitle": "A plain-language explanation of what this solution is, how it works and why it matters.",
+    "items": [
+      {
+        "step": "01",
+        "title": "What it is",
+        "description": "Close critical skills gaps without slowing your roadmap. We source and screen technology professionals, support permanent recruitment and provide flexible specialists who work with your internal team under clear delivery expectations."
+      },
+      {
+        "step": "02",
+        "title": "How it works",
+        "description": "We start by assessing your current environment and goals, then design, configure and integrate Talent Acquisition & Staff Augmentation around how your teams work — covering specialist recruitment, flexible augmentation, onboarding support — before testing and going live with support."
+      },
+      {
+        "step": "03",
+        "title": "Why it matters",
+        "description": "Skilled IT recruitment and flexible staff augmentation for projects, managed teams and specialist roles. Clients typically see Flexible capacity that scales with your roadmap, Specialist skills for hard-to-fill technology roles, Integrated professionals aligned with your team."
+      }
+    ]
+  },
+  "atAGlance": {
+    "title": "At a glance",
+    "rows": [
+      { "label": "SOLUTION FAMILY", "value": "Enterprise & Collaboration" },
+      { "label": "COMPONENTS", "value": "6 building blocks" },
+      { "label": "DELIVERY", "value": "Plan, design, develop, test, deploy, maintain" },
+      { "label": "TYPICAL SECTORS", "value": "Corporate, Healthcare, Banking, Retail, Education, Hospitality" },
+      { "label": "WORKS WITH", "value": "HTML, CSS, JavaScript, CMS, APIs, Payment Gateways, CRM Platforms" }
+    ],
+    "quoteButtonText": "Get a tailored proposal"
+  },
+  "goodFit": {
+    "badge": "IS IT FOR YOU",
+    "headline": "A good fit if...",
+    "subtitle": "If several of these sound familiar, a short conversation will quickly show whether this solution is right for you.",
+    "items": [
+      "Teams work across tools that don't talk to each other",
+      "Approvals and paperwork slow everyday work",
+      "You want measurable gains in productivity"
+    ]
+  },
+  "faqs": {
+    "badge": "FREQUENTLY ASKED QUESTIONS",
+    "headline": "Answers before you ask.",
+    "items": [
+      {
+        "question": "What is talent acquisition & staff augmentation?",
+        "answer": "Close critical skills gaps without slowing your roadmap. We source and screen technology professionals, support permanent recruitment and provide flexible specialists who work with your internal team under clear delivery expectations."
+      },
+      {
+        "question": "Why does a business need talent acquisition & staff augmentation?",
+        "answer": "Skilled IT recruitment and flexible staff augmentation for projects, managed teams and specialist roles. It helps organisations reduce risk, cut manual effort and grow without adding complexity."
+      },
+      {
+        "question": "Can it work with our existing systems?",
+        "answer": "Yes. We assess your current applications and infrastructure first, then integrate or extend them instead of replacing what already works."
+      },
+      {
+        "question": "How long does implementation take?",
+        "answer": "Most projects go live in a few weeks to a few months depending on scope. You get a clear plan and timeline after a free consultation."
+      }
+    ]
+  },
+  "cta": CUSTOM_SERVICE_DETAILS_DATA.cta
+};
+
+export const BRANDING_PROMOTIONS_DETAILS_DATA = {
+  "id": "338630ad-f07a-4ddf-b25a-a66521e249d1",
+  "name": "Branding & Promotions",
+  "slug": "branding-promotions",
+  "heroImageUrl": "https://zbiimbluzudgfnfxwvkd.supabase.co/storage/v1/object/public/infytel-assets/services/branding-promotions.jpg",
+  "heroTitleLines": ["Branding & Promotions"],
+  "subtitle": "Brand identity, campaign creative and promotional assets that connect your message across digital and physical channels.",
+  "shortSummary": "Brand identity, campaign creative and promotional assets that connect your message across digital and physical channels.",
+  "heroActions": {
+    "breadcrumbRoot": "SERVICES",
+    "primaryButtonText": "Request a demo",
+    "secondaryButtonText": "Explore all services"
+  },
+  "whatYouGet": {
+    "badge": "OFFERINGS & CAPABILITIES",
+    "headline": "What you get",
+    "paragraphs": [
+      "We turn your positioning into a coherent brand experience. From visual identity and messaging to campaign assets and launch promotions, every touchpoint is designed to be recognisable, useful and consistent with your business goals.",
+      "You receive a coordinated set of brand and campaign materials built around an agreed creative direction, rather than disconnected designs for individual channels. Usage guidance and organised asset handover help internal teams and external suppliers maintain a consistent identity across launches, events, digital campaigns and printed materials."
+    ],
+    "deliverables": [
+      {
+        "code": "01",
+        "title": "Brand identity",
+        "description": "Visual systems, typography, colour and practical usage guidelines."
+      },
+      {
+        "code": "02",
+        "title": "Messaging & campaigns",
+        "description": "Clear campaign concepts adapted to the right audiences and channels."
+      },
+      {
+        "code": "03",
+        "title": "Creative production",
+        "description": "Digital, print and promotional assets with consistent quality."
+      },
+      {
+        "code": "04",
+        "title": "Launch support",
+        "description": "Coordinated asset delivery for campaigns, events and product releases."
+      }
+    ],
+    "howWeDeliverTitle": "HOW WE DELIVER",
+    "howWeDeliver": CUSTOM_SERVICE_DETAILS_DATA.whatYouGet.howWeDeliver
+  },
+  "understanding": {
+    "badge": "IN DEPTH",
+    "headlinePrefix": "Understanding",
+    "headlineAccent": "Branding & Promotions",
+    "headlineAccentLines": ["Branding & Promotions"],
+    "subtitle": "A plain-language explanation of what this solution is, how it works and why it matters.",
+    "items": [
+      {
+        "step": "01",
+        "title": "What it is",
+        "description": "We turn your positioning into a coherent brand experience. From visual identity and messaging to campaign assets and launch promotions, every touchpoint is designed to be recognisable, useful and consistent with your business goals."
+      },
+      {
+        "step": "02",
+        "title": "How it works",
+        "description": "We start by assessing your current environment and goals, then design, configure and integrate Branding & Promotions around how your teams work — covering brand identity, messaging & campaigns, creative production — before testing and going live with support."
+      },
+      {
+        "step": "03",
+        "title": "Why it matters",
+        "description": "Brand identity, campaign creative and promotional assets that connect your message across digital and physical channels. Clients typically see Consistent identity across every customer touchpoint, Memorable creative built around a clear idea, Coordinated campaign assets from one team."
+      }
+    ]
+  },
+  "atAGlance": {
+    "title": "At a glance",
+    "rows": [
+      { "label": "SOLUTION FAMILY", "value": "Branding & Digital Marketing" },
+      { "label": "COMPONENTS", "value": "4 building blocks" },
+      { "label": "DELIVERY", "value": "Discover, strategize, design, promote, optimize" },
+      { "label": "TYPICAL SECTORS", "value": "Corporate, Retail, Healthcare, Education, Hospitality, E-commerce" },
+      { "label": "WORKS WITH", "value": "Brand Strategy, Logo Design, Visual Identity, Social Media Marketing, Content Marketing, SEO, Digital Advertising, Promotional Campaigns" }
+    ],
+    "quoteButtonText": "Get a tailored proposal"
+  },
+  "goodFit": SEO_DIGITAL_MARKETING_DETAILS_DATA.goodFit,
+  "faqs": {
+    "badge": "FREQUENTLY ASKED QUESTIONS",
+    "headline": "Answers before you ask.",
+    "items": [
+      {
+        "question": "What is branding & promotions?",
+        "answer": "We turn your positioning into a coherent brand experience. From visual identity and messaging to campaign assets and launch promotions, every touchpoint is designed to be recognisable, useful and consistent with your business goals."
+      },
+      {
+        "question": "Why does a business need branding & promotions?",
+        "answer": "Brand identity, campaign creative and promotional assets that connect your message across digital and physical channels. It helps organisations reduce risk, cut manual effort and grow without adding complexity."
+      },
+      {
+        "question": "Can it work with our existing systems?",
+        "answer": "Yes. We assess your current applications and infrastructure first, then integrate or extend them instead of replacing what already works."
+      }
+    ]
+  },
+  "cta": CUSTOM_SERVICE_DETAILS_DATA.cta
+};
+
 const SERVICE_DETAIL_OVERRIDES = {
   "custom-service-development": CUSTOM_SERVICE_DETAILS_DATA,
   "d82a89da-4f7a-4a4e-aa19-05aa6778db85": CUSTOM_SERVICE_DETAILS_DATA,
@@ -2986,6 +3424,15 @@ const SERVICE_DETAIL_OVERRIDES = {
   "9c4caf67-deee-4e32-a359-fb62452537d6": SYSTEM_REENGINEERING_DETAILS_DATA,
   "data-migration": DATA_MIGRATION_DETAILS_DATA,
   "a789d3af-a06e-4b1b-8e0c-0fcdfce1453a": DATA_MIGRATION_DETAILS_DATA,
+  "cloud-consulting": CLOUD_CONSULTING_DETAILS_DATA,
+  "ff0ff97f-556b-4bdc-b660-70a36fd34c46": CLOUD_CONSULTING_DETAILS_DATA,
+  "it-infrastructure": IT_INFRASTRUCTURE_DETAILS_DATA,
+  "53ef27d2-8c3c-48aa-8e30-851ee71344ef": IT_INFRASTRUCTURE_DETAILS_DATA,
+  "talent-acquisition-staffing": TALENT_ACQUISITION_DETAILS_DATA,
+  "talent-acquisition-staff-augmentation": TALENT_ACQUISITION_DETAILS_DATA,
+  "711c64cb-0336-4e56-82eb-d8269ec96f9d": TALENT_ACQUISITION_DETAILS_DATA,
+  "branding-promotions": BRANDING_PROMOTIONS_DETAILS_DATA,
+  "338630ad-f07a-4ddf-b25a-a66521e249d1": BRANDING_PROMOTIONS_DETAILS_DATA,
 };
 
 /** Return curated design copy & layout overrides for a service slug or UUID, if present. */
