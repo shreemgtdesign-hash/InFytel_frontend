@@ -632,7 +632,7 @@ export default function VendorDashboardPage({ vendor, onNavigate, onLogout }) {
                   <ul className="space-y-1 text-[10.5px] text-slate-300/90">
                     <li className="flex items-center gap-1.5">
                       <span className="w-1 h-1 rounded-full shrink-0" style={{ backgroundColor: theme.accent }} />
-                      <span>AI bot chat support</span>
+                      <span>AI chat-bot support</span>
                     </li>
                     <li className="flex items-center gap-1.5">
                       <span className="w-1 h-1 rounded-full shrink-0" style={{ backgroundColor: theme.accent }} />
