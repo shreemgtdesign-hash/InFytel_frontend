@@ -183,12 +183,12 @@ export default function Navbar({
             </span>
           </button>
 
-          {/* "Get a quote >" Button */}
+          {/* "Get a quote >" Button -> Redirects to Vendor Registration */}
           <button 
-            onClick={() => onOpenQuote && onOpenQuote('Get a quote')}
+            onClick={() => handleNav('vendor-register')}
             className="relative group overflow-hidden px-5 py-2.5 rounded-xl font-medium text-sm text-white bg-[#DB2B30] shadow-[0_4px_20px_rgba(239,68,68,0.45)] hover:shadow-[0_6px_25px_rgba(239,68,68,0.6)] active:scale-95 transition-all duration-200 flex items-center gap-1.5"
           >
-            <span>Get a quote</span>
+            <span>Partnership Login</span>
             <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </button>
 

@@ -87,6 +87,11 @@ export default function Footer({ onNavigate, onOpenQuote }) {
                 </button>
               </li>
               <li>
+                <button onClick={() => onNavigate && onNavigate('vendor-register')} className="hover:text-[#38BDF8] transition-colors">
+                  Become a Vendor
+                </button>
+              </li>
+              <li>
                 <button onClick={() => onNavigate && onNavigate('contact')} className="hover:text-white transition-colors">
                   Contact Us
                 </button>

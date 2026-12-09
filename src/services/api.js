@@ -3529,3 +3529,337 @@ export async function getAboutData() {
   }
   return { data: ABOUT_DEFAULT_DATA, isLive: false };
 }
+
+/* =========================================================
+   VENDOR REGISTRATION API & FALLBACKS (Steps 01 - 03)
+   ========================================================= */
+export const VENDOR_REGISTER_DEFAULT_CONFIG = {
+  "step1": {
+    "badge": "01 Account details",
+    "headline": "Become an Infytel Vendor.",
+    "subtitle": "Bring your expertise. Let's build what's next, together.",
+    "submitButtonText": "Create vendor account",
+    "steps": [
+      { "key": "account_details", "code": "01", "label": "Account details" },
+      { "key": "verify_email", "code": "02", "label": "Verify email" },
+      { "key": "ready", "code": "03", "label": "Ready" }
+    ],
+    "fields": [
+      { "name": "title", "type": "select", "label": "Title", "required": true, "placeholder": "Select title" },
+      { "name": "fullName", "type": "text", "label": "Full Name", "required": true, "placeholder": "Your full name", "validationMessage": "Enter your full name." },
+      { "name": "companyName", "type": "text", "label": "Company Name", "required": true, "placeholder": "Your company", "validationMessage": "Enter your company name." },
+      { "name": "email", "type": "email", "label": "Email Address", "required": true, "placeholder": "you@company.com", "validationMessage": "Enter a valid email, like name@company.com." },
+      { "name": "mobileNumber", "type": "tel", "label": "Mobile Number", "required": true, "placeholder": "Enter mobile number", "validationMessage": "Enter a valid mobile number." },
+      { "name": "password", "type": "password", "label": "Password", "required": true, "minLength": 8, "helperText": "Use at least 8 characters for your password.", "placeholder": "Create a password", "validationMessage": "Use at least 8 characters for your password." },
+      { "name": "confirmPassword", "type": "password", "label": "Confirm Password", "required": true, "placeholder": "Re-enter your password", "validationMessage": "Passwords do not match. Re-enter your password." },
+      { "name": "country", "type": "select", "label": "Country", "required": true, "placeholder": "Select country" },
+      { "name": "state", "type": "select", "label": "State", "required": true, "placeholder": "Select state" },
+      { "name": "pincode", "type": "text", "label": "Pincode", "required": true, "placeholder": "Enter pincode" },
+      { "name": "city", "type": "select", "label": "City", "required": true, "placeholder": "Select city" }
+    ],
+    "loginLinkUrl": "/vendor/login",
+    "loginLinkText": "Log in",
+    "loginPromptText": "Already have an account?"
+  },
+  "step2": {
+    "badge": "02 Verify email",
+    "headline": "Verify your email.",
+    "subtitle": "One more step to connect with Infytel.",
+    "submitButtonText": "Verify email",
+    "errors": {
+      "expired": "This code has expired. Request a new code to continue.",
+      "incorrect": "That code is incorrect. Check your email and try again.",
+      "incomplete": "Enter all 6 digits to verify your email."
+    },
+    "codeLabel": "Verification code",
+    "otpLength": 6,
+    "helperText": "Check your inbox and spam folder for your code.",
+    "backLinkText": "Back to account details",
+    "resendLinkText": "Resend code",
+    "changeEmailText": "Change email address",
+    "resendPromptText": "Didn't receive the code?",
+    "resentHelperText": "A new code has been sent. Please check your inbox.",
+    "instructionPrefix": "Enter the 6-digit code sent to",
+    "sendNewCodeButtonText": "Send a new code"
+  },
+  "step3": {
+    "badge": "03 Ready",
+    "headline": "Get ready. You're in.",
+    "subtitle": "Your vendor account is ready. Let's build what's next, together.",
+    "ctaText": "Continue to login",
+    "ctaUrl": "/vendor/login",
+    "verifiedBadge": "EMAIL VERIFIED",
+    "loginInstruction": "Use your email and password to log in to your account."
+  },
+  "options": {
+    "titles": [
+      { "id": "402f335a-7915-4ece-8754-1ff0856654a6", "code": "Mr", "label": "Mr." },
+      { "id": "9c51b3eb-eb22-4c9a-b1ca-8ade9d0f836e", "code": "Mrs", "label": "Mrs." },
+      { "id": "204858a4-adc7-4008-91e6-94a6a016700b", "code": "Ms", "label": "Ms." },
+      { "id": "45d0ce0e-5be8-40dd-9bab-9d552f0504d2", "code": "Mx", "label": "Mx." },
+      { "id": "5da7f12a-cf3b-4898-9990-0bde700e9699", "code": "Dr", "label": "Dr." },
+      { "id": "3f8577ed-f455-4676-acfe-6d33cac37d68", "code": "Prof", "label": "Prof." },
+      { "id": "137bb63a-4d3b-48bb-bdfc-a1a094d72b9b", "code": "M/s", "label": "M/s" }
+    ],
+    "countries": [
+      { "id": "b67a9481-8646-4fdc-8ed2-5be85e871d8b", "name": "India", "code": "IN", "phoneCode": "+91", "pincodeLabel": "Pincode" },
+      { "id": "625681fc-bbf2-4a54-9544-e8fc6d4490eb", "name": "Nigeria", "code": "NG", "phoneCode": "+234", "pincodeLabel": "Postal Code" },
+      { "id": "cf62bcef-1cc0-4751-9324-9adb440c7cb4", "name": "United Arab Emirates", "code": "AE", "phoneCode": "+971", "pincodeLabel": "Postal Code" },
+      { "id": "a3f5775e-0853-4e64-ba5f-3dc77b6e2f45", "name": "United Kingdom", "code": "GB", "phoneCode": "+44", "pincodeLabel": "Postcode" },
+      { "id": "8109b0e2-391e-4a9e-9f8c-48c862ed90cc", "name": "United States", "code": "US", "phoneCode": "+1", "pincodeLabel": "ZIP Code" }
+    ],
+    "states": [],
+    "cities": []
+  }
+};
+
+const VENDOR_LOCATION_FALLBACK_TREE = {
+  "India": {
+    "Maharashtra": ["Mumbai", "Pune", "Navi Mumbai", "Thane", "Nagpur"],
+    "Karnataka": ["Bengaluru", "Mysuru", "Mangaluru"],
+    "Tamil Nadu": ["Chennai", "Coimbatore", "Madurai"]
+  },
+  "Nigeria": {
+    "Lagos": ["Victoria Island", "Ikoyi", "Lekki", "Ikeja"],
+    "Federal Capital Territory": ["Abuja", "Garki", "Wuse", "Maitama"]
+  },
+  "United Arab Emirates": {
+    "Dubai": ["Dubai", "Dubai Internet City", "Business Bay"],
+    "Abu Dhabi": ["Abu Dhabi", "Al Reem Island"]
+  },
+  "United Kingdom": {
+    "England": ["London", "Manchester", "Birmingham"]
+  },
+  "United States": {
+    "California": ["San Francisco", "San Jose", "Palo Alto", "Los Angeles"],
+    "New York": ["New York", "Brooklyn"]
+  }
+};
+
+function buildFallbackLocationCascade({ country = '', state = '' } = {}) {
+  const statesObj = country ? VENDOR_LOCATION_FALLBACK_TREE[country] || {} : {};
+  const states = Object.keys(statesObj).map((name) => ({ id: name, name }));
+
+  const citiesArr = country && state ? statesObj[state] || [] : [];
+  const cities = citiesArr.map((name) => ({ id: name, name }));
+
+  return {
+    countries: VENDOR_REGISTER_DEFAULT_CONFIG.options.countries,
+    states,
+    cities,
+  };
+}
+
+function buildLocationQuery({ country, state } = {}) {
+  const params = new URLSearchParams();
+  if (country) params.set('country', country);
+  if (state) params.set('state', state);
+  const qs = params.toString();
+  return qs ? `?${qs}` : '';
+}
+
+export async function getVendorRegisterConfig(params = {}) {
+  const qs = buildLocationQuery(params);
+  try {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/vendor/register${qs}`, {}, 5000);
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    const json = await res.json();
+    if (json && json.success && json.data) {
+      return { data: json.data, isLive: true };
+    }
+  } catch (err) {
+    console.info('[Infytel API] Using fallback Vendor Register config:', err.message);
+  }
+  const fallbackLocs = buildFallbackLocationCascade(params);
+  return {
+    data: {
+      ...VENDOR_REGISTER_DEFAULT_CONFIG,
+      options: {
+        ...VENDOR_REGISTER_DEFAULT_CONFIG.options,
+        ...fallbackLocs,
+      },
+    },
+    isLive: false,
+  };
+}
+
+export async function getVendorLocations(params = {}) {
+  const qs = buildLocationQuery(params);
+  try {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/vendor/locations${qs}`, {}, 5000);
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    const json = await res.json();
+    if (json && json.success && json.data) {
+      return { data: json.data, isLive: true };
+    }
+  } catch (err) {
+    console.info('[Infytel API] Using fallback Vendor Locations:', err.message);
+  }
+  return { data: buildFallbackLocationCascade(params), isLive: false };
+}
+
+async function vendorRequestJson(path, method, payload, fallbackFactory) {
+  try {
+    const res = await fetchWithTimeout(
+      `${API_BASE_URL}${path}`,
+      {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      },
+      7000
+    );
+    const json = await res.json().catch(() => ({}));
+    if (res.ok && json?.success) {
+      return { ok: true, status: res.status, message: json.message, data: json.data, isLive: true };
+    }
+    return {
+      ok: false,
+      status: res.status,
+      errorCode: json?.errorCode || json?.code || null,
+      message: json?.message || `Request failed (${res.status})`,
+      errors: json?.errors || null,
+      data: json?.data || null,
+      isLive: true,
+    };
+  } catch (err) {
+    console.info(`[Infytel API] Offline vendor fallback for ${path}:`, err.message);
+    return fallbackFactory();
+  }
+}
+
+export function registerVendor(payload) {
+  return vendorRequestJson('/vendor/register', 'POST', payload, () => ({
+    ok: true,
+    status: 200,
+    isLive: false,
+    message: 'Registration saved. Enter the 6-digit verification code sent to your email.',
+    data: {
+      step: '02_verify_email',
+      vendor: {
+        id: 'preview-vendor-id',
+        title: payload.title,
+        fullName: payload.fullName,
+        companyName: payload.companyName,
+        email: payload.email,
+        mobileNumber: payload.mobileNumber,
+        country: payload.country,
+        state: payload.state,
+        pincode: payload.pincode,
+        city: payload.city,
+        isEmailVerified: false,
+        status: 'PENDING_VERIFICATION',
+      },
+      otpExpiresInMinutes: 10,
+      verificationPreview: {
+        mode: 'offline-preview',
+        code: '123456',
+      },
+    },
+  }));
+}
+
+export function verifyVendorEmail({ email, otp, vendorFallback = null }) {
+  return vendorRequestJson('/vendor/verify-email', 'POST', { email, otp }, () => {
+    if (String(otp || '').trim().length < 6) {
+      return {
+        ok: false,
+        status: 400,
+        errorCode: 'OTP_INCOMPLETE',
+        message: 'Enter all 6 digits to verify your email.',
+        isLive: false,
+      };
+    }
+    if (otp !== '123456') {
+      return {
+        ok: false,
+        status: 400,
+        errorCode: 'OTP_INVALID',
+        message: 'That code is incorrect. Check your email and try again.',
+        isLive: false,
+      };
+    }
+    return {
+      ok: true,
+      status: 200,
+      isLive: false,
+      message: 'Your email has been verified. Your vendor account is ready.',
+      data: {
+        step: '03_ready',
+        verifiedBadge: 'EMAIL VERIFIED',
+        vendor: {
+          ...(vendorFallback || {}),
+          email,
+          isEmailVerified: true,
+          status: 'VERIFIED',
+        },
+        nextAction: {
+          label: 'Continue to login',
+          url: '/vendor/login',
+        },
+      },
+    };
+  });
+}
+
+export function resendVendorOtp({ email }) {
+  return vendorRequestJson('/vendor/resend-otp', 'POST', { email }, () => ({
+    ok: true,
+    status: 200,
+    isLive: false,
+    message: 'A new code has been sent. Please check your inbox.',
+    data: {
+      verificationPreview: {
+        mode: 'offline-preview',
+        code: '123456',
+      },
+    },
+  }));
+}
+
+export function changeVendorPendingEmail({ currentEmail, newEmail }) {
+  return vendorRequestJson('/vendor/change-email', 'PATCH', { currentEmail, newEmail }, () => ({
+    ok: true,
+    status: 200,
+    isLive: false,
+    message: 'Email updated. Enter the verification code sent to your new email.',
+    data: {
+      email: newEmail,
+      verificationPreview: {
+        mode: 'offline-preview',
+        code: '123456',
+      },
+    },
+  }));
+}
+
+export function loginVendor({ email, password }) {
+  return vendorRequestJson('/vendor/login', 'POST', { email, password }, () => ({
+    ok: true,
+    status: 200,
+    isLive: false,
+    message: 'Login successful.',
+    data: {
+      step: 'signed_in',
+      badge: 'LOGIN SUCCESSFUL',
+      headline: "You're signed in.",
+      welcomeMessage: `Welcome. You've successfully logged in.`,
+      tokenType: 'Bearer',
+      accessToken: 'offline-preview-token',
+      expiresInSeconds: 604800,
+      vendor: {
+        id: 'preview-vendor-id',
+        title: 'Mr.',
+        fullName: 'Alex Morgan',
+        companyName: 'Nexora Technologies',
+        email,
+        status: 'VERIFIED',
+        partnershipTier: 'silver',
+      },
+      nextAction: {
+        label: 'Back to login',
+        url: '/vendor/login',
+      },
+    },
+  }));
+}

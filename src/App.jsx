@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  ArrowRight, ShieldCheck, CreditCard, Bot, Sparkles, Layers 
+  ArrowLeft, ArrowRight, ShieldCheck, CreditCard, Bot, Sparkles, Layers 
 } from 'lucide-react';
 
 import Navbar from './components/Navbar.jsx';
@@ -19,6 +19,9 @@ import ServicesPage from './components/ServicesPage.jsx';
 import ServiceDetailPage from './components/ServiceDetailPage.jsx';
 import ContactPage from './components/ContactPage.jsx';
 import CareerPage from './components/CareerPage.jsx';
+import VendorRegisterPage from './components/VendorRegisterPage.jsx';
+import VendorLoginPage from './components/VendorLoginPage.jsx';
+import VendorDashboardPage from './components/VendorDashboardPage.jsx';
 import Footer from './components/Footer.jsx';
 import ContactModal from './components/ContactModal.jsx';
 
@@ -30,7 +33,20 @@ const ROUTE_PATHS = {
   services: '/services',
   career: '/career',
   contact: '/contact',
+  'vendor-register': '/vendor/register',
+  'vendor-login': '/vendor/login',
+  'vendor-dashboard': '/vendor/dashboard',
 };
+
+function loadStoredVendor() {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem('infytel_vendor_user');
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) {
+    return null;
+  }
+}
 
 function getNormalizedSegment() {
   if (typeof window === 'undefined') return '/';
@@ -46,6 +62,15 @@ function getRouteFromLocation() {
   if (segment === '/services') return 'services';
   if (segment === '/career' || segment === '/careers') return 'career';
   if (segment === '/contact' || segment === '/contact-us') return 'contact';
+  if (segment === '/vendor/register' || segment === '/vendor-register' || segment === '/vendor') {
+    return 'vendor-register';
+  }
+  if (segment === '/vendor/login' || segment === '/vendor-login') {
+    return 'vendor-login';
+  }
+  if (segment === '/vendor/dashboard' || segment === '/vendor-dashboard') {
+    return 'vendor-dashboard';
+  }
   return 'home';
 }
 
@@ -64,6 +89,7 @@ export default function App() {
   const [aboutData, setAboutData] = useState(null);
   const [servicesData, setServicesData] = useState(null);
   const [servicesPractice, setServicesPractice] = useState('all');
+  const [vendorUser, setVendorUser] = useState(loadStoredVendor);
   const [contactData, setContactData] = useState(null);
   const [careerData, setCareerData] = useState(null);
   const [isLiveApi, setIsLiveApi] = useState(false);
@@ -72,7 +98,7 @@ export default function App() {
 
   // Modal State
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
-  const [modalSubject, setModalSubject] = useState('Get a quote');
+  const [modalSubject, setModalSubject] = useState('');
 
   // Initial Hero Slide Index: 0 -> Why Infytel
   const [activeSlideIdx, setActiveSlideIdx] = useState(0);
@@ -264,6 +290,8 @@ export default function App() {
 
     if (nextRoute === 'services') {
       setServicesPractice(param || 'all');
+    } else if (nextRoute === 'vendor-dashboard' && param && typeof param === 'object') {
+      setVendorUser(param);
     }
 
     setCurrentRoute(nextRoute);
@@ -275,6 +303,19 @@ export default function App() {
         if (el) el.scrollIntoView({ behavior: 'smooth' });
       }, 120);
     }
+  };
+
+  const handleVendorLogout = () => {
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.removeItem('infytel_vendor_token');
+        window.localStorage.removeItem('infytel_vendor_user');
+      } catch (_) {
+        // Ignore storage errors cleanly
+      }
+    }
+    setVendorUser(null);
+    handleNavigate('vendor-login');
   };
 
   const handleOpenQuote = (subject = 'Get a quote') => {
@@ -554,6 +595,22 @@ export default function App() {
             <CareerPage data={careerData} />
           </main>
         </>
+      ) : currentRoute === 'vendor-register' ? (
+        <main>
+          <VendorRegisterPage onNavigate={handleNavigate} />
+        </main>
+      ) : currentRoute === 'vendor-login' ? (
+        <main>
+          <VendorLoginPage onNavigate={handleNavigate} />
+        </main>
+      ) : currentRoute === 'vendor-dashboard' ? (
+        <main>
+          <VendorDashboardPage
+            vendor={vendorUser}
+            onNavigate={handleNavigate}
+            onLogout={handleVendorLogout}
+          />
+        </main>
       ) : (
         <>
           <Navbar 
@@ -570,11 +627,27 @@ export default function App() {
         </>
       )}
 
-      {/* FOOTER */}
-      <Footer 
-        onNavigate={handleNavigate} 
-        onOpenQuote={handleOpenQuote} 
-      />
+      {/* FOOTER (omitted on standalone Vendor Portal screens matching designs) */}
+      {currentRoute !== 'vendor-register' &&
+        currentRoute !== 'vendor-login' &&
+        currentRoute !== 'vendor-dashboard' && (
+        <Footer 
+          onNavigate={handleNavigate} 
+          onOpenQuote={handleOpenQuote} 
+        />
+      )}
+
+      {/* Persistent Back to Dashboard shortcut across all routed pages */}
+      {currentRoute !== 'vendor-dashboard' && (
+        <button
+          type="button"
+          onClick={() => handleNavigate('vendor-dashboard')}
+          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#091224]/90 backdrop-blur-md border border-[#38BDF8]/40 hover:border-[#38BDF8] text-slate-100 hover:text-white text-xs font-semibold shadow-[0_10px_30px_rgba(0,0,0,0.5)] hover:shadow-[0_12px_34px_rgba(56,189,248,0.28)] active:scale-95 transition-all group"
+        >
+          <ArrowLeft className="w-3.5 h-3.5 text-[#38BDF8] transition-transform group-hover:-translate-x-0.5" />
+          <span>Back to Dashboard</span>
+        </button>
+      )}
 
       {/* CONTACT / GET A QUOTE MODAL */}
       <ContactModal
