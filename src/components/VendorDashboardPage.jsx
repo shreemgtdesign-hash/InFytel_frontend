@@ -620,11 +620,9 @@ export default function VendorDashboardPage({ vendor, onNavigate, onLogout }) {
                   <p className="text-[10.5px] text-slate-400 mt-1">Your team is here to help</p>
                 </button>
 
-                {/* 6. Value added services (with 3 small bullet points) */}
-                <button
-                  type="button"
-                  onClick={() => setActiveNav('my-services')}
-                  className="rounded-xl border p-4 text-left transition-colors hover:brightness-110"
+                {/* 6. Value added services (with 3 small bullet points - non-clickable) */}
+                <div
+                  className="rounded-xl border p-4 text-left"
                   style={{ backgroundColor: theme.cardBg, borderColor: theme.borderColor }}
                 >
                   <div className="flex items-center justify-between mb-2">
@@ -645,7 +643,7 @@ export default function VendorDashboardPage({ vendor, onNavigate, onLogout }) {
                       <span>Dedicated technical onboarding</span>
                     </li>
                   </ul>
-                </button>
+                </div>
               </div>
 
               {/* Activity Chart + Upcoming Events Row */}
