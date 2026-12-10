@@ -22,10 +22,23 @@ import CareerPage from './components/CareerPage.jsx';
 import VendorRegisterPage from './components/VendorRegisterPage.jsx';
 import VendorLoginPage from './components/VendorLoginPage.jsx';
 import VendorDashboardPage from './components/VendorDashboardPage.jsx';
+import AdminLoginPage from './components/AdminLoginPage.jsx';
+import AdminWorkspaceOverlay from './components/AdminWorkspaceOverlay.jsx';
 import Footer from './components/Footer.jsx';
 import ContactModal from './components/ContactModal.jsx';
 
-import { getHomeData, getAboutData, getSuccessStories, getContactData, getCareerData, getServicesData, HOME_DEFAULT_DATA } from './services/api.js';
+import {
+  getHomeData,
+  getAboutData,
+  getSuccessStories,
+  getContactData,
+  getCareerData,
+  getServicesData,
+  getAdminProfile,
+  getAdminHomeChanges,
+  getAdminHomeSection,
+  HOME_DEFAULT_DATA,
+} from './services/api.js';
 
 const ROUTE_PATHS = {
   home: '/',
@@ -34,14 +47,15 @@ const ROUTE_PATHS = {
   career: '/career',
   contact: '/contact',
   'vendor-register': '/vendor/register',
-  'vendor-login': '/vendor/login',
+  'vendor-login': '/infytel/login',
   'vendor-dashboard': '/vendor/dashboard',
+  'admin-login': '/admin/login',
 };
 
-function loadStoredVendor() {
+function loadStoredJson(key) {
   if (typeof window === 'undefined') return null;
   try {
-    const raw = window.localStorage.getItem('infytel_vendor_user');
+    const raw = window.localStorage.getItem(key);
     return raw ? JSON.parse(raw) : null;
   } catch (_) {
     return null;
@@ -65,11 +79,19 @@ function getRouteFromLocation() {
   if (segment === '/vendor/register' || segment === '/vendor-register' || segment === '/vendor') {
     return 'vendor-register';
   }
-  if (segment === '/vendor/login' || segment === '/vendor-login') {
+  if (
+    segment === '/infytel/login' ||
+    segment === '/login' ||
+    segment === '/vendor/login' ||
+    segment === '/vendor-login'
+  ) {
     return 'vendor-login';
   }
   if (segment === '/vendor/dashboard' || segment === '/vendor-dashboard') {
     return 'vendor-dashboard';
+  }
+  if (segment === '/admin' || segment === '/admin/login' || segment === '/admin-login') {
+    return 'admin-login';
   }
   return 'home';
 }
@@ -89,7 +111,11 @@ export default function App() {
   const [aboutData, setAboutData] = useState(null);
   const [servicesData, setServicesData] = useState(null);
   const [servicesPractice, setServicesPractice] = useState('all');
-  const [vendorUser, setVendorUser] = useState(loadStoredVendor);
+  const [vendorUser, setVendorUser] = useState(() => loadStoredJson('infytel_vendor_user'));
+  const [adminSession, setAdminSession] = useState(() => loadStoredJson('infytel_admin_session'));
+  const [adminChanges, setAdminChanges] = useState([]);
+  const [adminEditorOpen, setAdminEditorOpen] = useState(false);
+  const [adminReviewOpen, setAdminReviewOpen] = useState(false);
   const [contactData, setContactData] = useState(null);
   const [careerData, setCareerData] = useState(null);
   const [isLiveApi, setIsLiveApi] = useState(false);
@@ -305,17 +331,111 @@ export default function App() {
     }
   };
 
+  // Verify stored admin session & load pending changes when active
+  useEffect(() => {
+    let cancelled = false;
+    async function syncAdminSession() {
+      if (!adminSession?.token) return;
+      const [profileRes, changesRes, vmRes] = await Promise.all([
+        getAdminProfile(adminSession.token),
+        getAdminHomeChanges(adminSession.token),
+        getAdminHomeSection('vision-mission', adminSession.token),
+      ]);
+      if (cancelled) return;
+      if (profileRes.status === 401) {
+        if (typeof window !== 'undefined') window.localStorage.removeItem('infytel_admin_session');
+        setAdminSession(null);
+        setAdminChanges([]);
+        return;
+      }
+      if (profileRes.ok && profileRes.data) {
+        setAdminSession((prev) => (prev ? { ...prev, admin: profileRes.data } : prev));
+      }
+      if (changesRes.ok && Array.isArray(changesRes.data)) {
+        setAdminChanges(changesRes.data);
+      }
+      const vmRec = Array.isArray(vmRes.data) ? vmRes.data[0] : vmRes.data;
+      if (vmRes.ok && vmRec) {
+        setHomeData((prev) => (prev ? { ...prev, visionMission: vmRec } : prev));
+      }
+    }
+    syncAdminSession();
+    return () => {
+      cancelled = true;
+    };
+  }, [adminSession?.token]);
+
   const handleVendorLogout = () => {
     if (typeof window !== 'undefined') {
       try {
         window.localStorage.removeItem('infytel_vendor_token');
         window.localStorage.removeItem('infytel_vendor_user');
+        window.localStorage.removeItem('infytel_account_type');
       } catch (_) {
         // Ignore storage errors cleanly
       }
     }
     setVendorUser(null);
     handleNavigate('vendor-login');
+  };
+
+  const handleAdminLoginSuccess = async (session) => {
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem('infytel_admin_session', JSON.stringify(session));
+      } catch (_) {
+        // Ignore storage quota errors
+      }
+    }
+    setAdminSession(session);
+    const [changesRes, vmRes] = await Promise.all([
+      getAdminHomeChanges(session.token),
+      getAdminHomeSection('vision-mission', session.token),
+    ]);
+    if (changesRes.ok && Array.isArray(changesRes.data)) {
+      setAdminChanges(changesRes.data);
+    }
+    const vmRec = Array.isArray(vmRes.data) ? vmRes.data[0] : vmRes.data;
+    if (vmRes.ok && vmRec) {
+      setHomeData((prev) => (prev ? { ...prev, visionMission: vmRec } : prev));
+    }
+
+    // Redirect straight to homepage (initial admin workspace page)
+    if (session?.admin?.role === 'APPROVER') {
+      setAdminReviewOpen(true);
+      handleNavigate('home');
+    } else {
+      handleNavigate('home', 'vision-mission');
+    }
+  };
+
+  const handleAdminLogout = () => {
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.removeItem('infytel_admin_session');
+      } catch (_) {
+        // Ignore storage errors cleanly
+      }
+    }
+    setAdminSession(null);
+    setAdminChanges([]);
+    setAdminEditorOpen(false);
+    setAdminReviewOpen(false);
+    handleNavigate('admin-login');
+  };
+
+  const handleApprovedRefreshHome = async (updatedRecord) => {
+    if (updatedRecord) {
+      setHomeData((prev) => (prev ? { ...prev, visionMission: updatedRecord } : prev));
+    }
+    const hRes = await getHomeData();
+    if (hRes?.data) {
+      setHomeData((prev) => ({
+        ...hRes.data,
+        ...(updatedRecord ? { visionMission: updatedRecord } : {}),
+        heroSlides: prev?.heroSlides || hRes.data.heroSlides,
+      }));
+    }
   };
 
   const handleOpenQuote = (subject = 'Get a quote') => {
@@ -326,8 +446,28 @@ export default function App() {
   const currentPillar = currentSlide.pillar || 'WHY_INFYTEL';
   const slideText = slideConfig[currentPillar] || slideConfig['WHY_INFYTEL'];
 
+  const pendingAdminChangesCount = adminChanges.filter((c) => c.status === 'PENDING').length;
+
   return (
     <div className={`min-h-screen bg-[#070D1D] text-slate-100 ${isDark ? 'dark' : ''}`}>
+      {/* ADMIN BAR + EDITOR MODAL + APPROVER DRAWER */}
+      {adminSession &&
+        currentRoute !== 'admin-login' &&
+        currentRoute !== 'vendor-dashboard' &&
+        currentRoute !== 'vendor-login' &&
+        currentRoute !== 'vendor-register' && (
+          <AdminWorkspaceOverlay
+            adminSession={adminSession}
+            editorOpen={adminEditorOpen}
+            setEditorOpen={setAdminEditorOpen}
+            reviewOpen={adminReviewOpen}
+            setReviewOpen={setAdminReviewOpen}
+            changes={adminChanges}
+            onChangesUpdated={setAdminChanges}
+            onApprovedRefreshHome={handleApprovedRefreshHome}
+            onAdminLogout={handleAdminLogout}
+          />
+        )}
       
       {currentRoute === 'home' ? (
         <>
@@ -496,7 +636,13 @@ export default function App() {
           {/* REST OF HOMEPAGE CONTENT (Visible when scrolling down) */}
           <main>
             {/* VISION & MISSION */}
-            <VisionMission data={homeData?.visionMission} />
+            <VisionMission
+              data={homeData?.visionMission}
+              adminRole={adminSession?.admin?.role || null}
+              pendingChangesCount={pendingAdminChangesCount}
+              onOpenAdminEditor={() => setAdminEditorOpen(true)}
+              onOpenAdminReview={() => setAdminReviewOpen(true)}
+            />
 
             {/* REAL OUTCOMES / SUCCESS STORIES */}
             <RealOutcomes data={homeData?.realOutcomes} />
@@ -601,7 +747,10 @@ export default function App() {
         </main>
       ) : currentRoute === 'vendor-login' ? (
         <main>
-          <VendorLoginPage onNavigate={handleNavigate} />
+          <VendorLoginPage
+            onNavigate={handleNavigate}
+            onAdminLoginSuccess={handleAdminLoginSuccess}
+          />
         </main>
       ) : currentRoute === 'vendor-dashboard' ? (
         <main>
@@ -609,6 +758,13 @@ export default function App() {
             vendor={vendorUser}
             onNavigate={handleNavigate}
             onLogout={handleVendorLogout}
+          />
+        </main>
+      ) : currentRoute === 'admin-login' ? (
+        <main>
+          <AdminLoginPage
+            onNavigate={handleNavigate}
+            onAdminLoginSuccess={handleAdminLoginSuccess}
           />
         </main>
       ) : (
@@ -627,18 +783,22 @@ export default function App() {
         </>
       )}
 
-      {/* FOOTER (omitted on standalone Vendor Portal screens matching designs) */}
+      {/* FOOTER (omitted on standalone Vendor/Admin auth & workspace screens) */}
       {currentRoute !== 'vendor-register' &&
         currentRoute !== 'vendor-login' &&
-        currentRoute !== 'vendor-dashboard' && (
+        currentRoute !== 'vendor-dashboard' &&
+        currentRoute !== 'admin-login' && (
         <Footer 
           onNavigate={handleNavigate} 
           onOpenQuote={handleOpenQuote} 
         />
       )}
 
-      {/* Persistent Back to Dashboard shortcut across all routed pages */}
-      {currentRoute !== 'vendor-dashboard' && (
+      {/* Persistent Back to Dashboard shortcut across content pages (hidden on auth & dashboard screens) */}
+      {currentRoute !== 'vendor-dashboard' &&
+        currentRoute !== 'vendor-login' &&
+        currentRoute !== 'vendor-register' &&
+        currentRoute !== 'admin-login' && (
         <button
           type="button"
           onClick={() => handleNavigate('vendor-dashboard')}

@@ -50,6 +50,17 @@ function normalizeErrorMap(errors) {
   return {};
 }
 
+function toCommonRegisterCopy(text, fallback = '') {
+  const value = text || fallback;
+  if (!value) return '';
+  return value
+    .replace(/\bBecome an Infytel Vendor\.?/gi, 'Create your Infytel Account.')
+    .replace(/Bring your expertise\./gi, 'Get started with Infytel.')
+    .replace(/\bCreate vendor account\b/gi, 'Create account')
+    .replace(/\bvendor account\b/gi, 'account')
+    .replace(/\bVendor Partner\b/gi, 'Infytel Member');
+}
+
 function FieldWrapper({ label, error, children }) {
   return (
     <div>
@@ -68,7 +79,7 @@ function FieldWrapper({ label, error, children }) {
   );
 }
 
-/** Animated right-side 3D pedestal visual for Vendor Registration steps. */
+/** Animated right-side 3D pedestal visual for Registration steps. */
 function VendorStepVisual({ src, alt }) {
   return (
     <div className="relative w-full max-w-[440px] sm:max-w-[480px] lg:max-w-[530px] xl:max-w-[560px] aspect-square flex items-center justify-center animate-hero-scale-in">
@@ -316,7 +327,7 @@ export default function VendorRegisterPage({ onNavigate }) {
       if (Object.keys(serverFieldErrors).length > 0) {
         setFieldErrors(serverFieldErrors);
       } else {
-        setFormBannerError(res.message || 'Unable to create vendor account. Please check inputs.');
+        setFormBannerError(toCommonRegisterCopy(res.message, 'Unable to create account. Please check inputs.'));
       }
       return;
     }
@@ -552,13 +563,16 @@ export default function VendorRegisterPage({ onNavigate }) {
             {currentStep === 1 && (
               <>
                 <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[1.12] mb-2.5">
-                  <span className="text-white">Become an </span>
+                  <span className="text-white">Create your </span>
                   <span className="text-[#38BDF8]">Infytel</span>
                   <br />
-                  <span className="text-[#38BDF8]">Vendor.</span>
+                  <span className="text-[#38BDF8]">Account.</span>
                 </h1>
                 <p className="text-xs sm:text-[13.5px] text-slate-400 mb-5">
-                  {step1Cfg.subtitle}
+                  {toCommonRegisterCopy(
+                    step1Cfg.subtitle,
+                    "Get started with Infytel. Let's build what's next, together."
+                  )}
                 </p>
               </>
             )}
@@ -584,7 +598,10 @@ export default function VendorRegisterPage({ onNavigate }) {
                   <span className="text-[#38BDF8]">You&apos;re in.</span>
                 </h1>
                 <p className="text-xs sm:text-[13.5px] text-slate-400 mb-5">
-                  {step3Cfg.subtitle}
+                  {toCommonRegisterCopy(
+                    step3Cfg.subtitle,
+                    "Your account is ready. Let's build what's next, together."
+                  )}
                 </p>
               </>
             )}
@@ -902,8 +919,8 @@ export default function VendorRegisterPage({ onNavigate }) {
                 >
                   <span>
                     {submittingStep1
-                      ? 'Creating vendor account...'
-                      : step1Cfg.submitButtonText || 'Create vendor account'}
+                      ? 'Creating account...'
+                      : toCommonRegisterCopy(step1Cfg.submitButtonText, 'Create account')}
                   </span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
@@ -1114,7 +1131,7 @@ export default function VendorRegisterPage({ onNavigate }) {
                   </div>
 
                   <h2 className="text-xl sm:text-[22px] font-bold text-white leading-snug">
-                    {registeredVendor?.fullName || form.fullName || 'Vendor Partner'}
+                    {registeredVendor?.fullName || form.fullName || 'Infytel Member'}
                   </h2>
                   <p className="text-xs text-slate-400 mt-1">
                     {registeredVendor?.companyName || form.companyName}
@@ -1146,12 +1163,12 @@ export default function VendorRegisterPage({ onNavigate }) {
             {currentStep === 2 ? (
               <VendorStepVisual
                 src={verifyEmailImg}
-                alt="Verify Vendor Email OTP"
+                alt="Verify Email OTP"
               />
             ) : (
               <VendorStepVisual
                 src={vendorRegisterFormImg}
-                alt="Become an Infytel Vendor"
+                alt="Create your Infytel Account"
               />
             )}
           </div>

@@ -1324,7 +1324,13 @@ export async function getHomeData() {
   } catch (err) {
     console.info('[Infytel API] Using cached Home data:', err.message);
   }
-  return { data: HOME_DEFAULT_DATA, isLive: false };
+  const demoVisionMission = loadDemoStore(ADMIN_DEMO_RECORD_KEY, null);
+  return {
+    data: demoVisionMission
+      ? { ...HOME_DEFAULT_DATA, visionMission: demoVisionMission }
+      : HOME_DEFAULT_DATA,
+    isLive: false,
+  };
 }
 
 export async function getSuccessStories() {
@@ -3536,9 +3542,9 @@ export async function getAboutData() {
 export const VENDOR_REGISTER_DEFAULT_CONFIG = {
   "step1": {
     "badge": "01 Account details",
-    "headline": "Become an Infytel Vendor.",
-    "subtitle": "Bring your expertise. Let's build what's next, together.",
-    "submitButtonText": "Create vendor account",
+    "headline": "Create your Infytel Account.",
+    "subtitle": "Get started with Infytel. Let's build what's next, together.",
+    "submitButtonText": "Create account",
     "steps": [
       { "key": "account_details", "code": "01", "label": "Account details" },
       { "key": "verify_email", "code": "02", "label": "Verify email" },
@@ -3557,7 +3563,7 @@ export const VENDOR_REGISTER_DEFAULT_CONFIG = {
       { "name": "pincode", "type": "text", "label": "Pincode", "required": true, "placeholder": "Enter pincode" },
       { "name": "city", "type": "select", "label": "City", "required": true, "placeholder": "Select city" }
     ],
-    "loginLinkUrl": "/vendor/login",
+    "loginLinkUrl": "/infytel/login",
     "loginLinkText": "Log in",
     "loginPromptText": "Already have an account?"
   },
@@ -3585,9 +3591,9 @@ export const VENDOR_REGISTER_DEFAULT_CONFIG = {
   "step3": {
     "badge": "03 Ready",
     "headline": "Get ready. You're in.",
-    "subtitle": "Your vendor account is ready. Let's build what's next, together.",
+    "subtitle": "Your account is ready. Let's build what's next, together.",
     "ctaText": "Continue to login",
-    "ctaUrl": "/vendor/login",
+    "ctaUrl": "/infytel/login",
     "verifiedBadge": "EMAIL VERIFIED",
     "loginInstruction": "Use your email and password to log in to your account."
   },
@@ -3783,7 +3789,7 @@ export function verifyVendorEmail({ email, otp, vendorFallback = null }) {
       ok: true,
       status: 200,
       isLive: false,
-      message: 'Your email has been verified. Your vendor account is ready.',
+      message: 'Your email has been verified. Your account is ready.',
       data: {
         step: '03_ready',
         verifiedBadge: 'EMAIL VERIFIED',
@@ -3795,7 +3801,7 @@ export function verifyVendorEmail({ email, otp, vendorFallback = null }) {
         },
         nextAction: {
           label: 'Continue to login',
-          url: '/vendor/login',
+          url: '/infytel/login',
         },
       },
     };
@@ -3833,8 +3839,8 @@ export function changeVendorPendingEmail({ currentEmail, newEmail }) {
   }));
 }
 
-export function loginVendor({ email, password }) {
-  return vendorRequestJson('/vendor/login', 'POST', { email, password }, () => ({
+export async function commonLogin({ email, password }) {
+  const res = await vendorRequestJson('/infytel/login', 'POST', { email, password }, () => ({
     ok: true,
     status: 200,
     isLive: false,
@@ -3843,10 +3849,12 @@ export function loginVendor({ email, password }) {
       step: 'signed_in',
       badge: 'LOGIN SUCCESSFUL',
       headline: "You're signed in.",
-      welcomeMessage: `Welcome. You've successfully logged in.`,
+      welcomeMessage: "Welcome. You've successfully logged in.",
       tokenType: 'Bearer',
       accessToken: 'offline-preview-token',
       expiresInSeconds: 604800,
+      accountType: 'VENDOR',
+      userType: 'vendor',
       vendor: {
         id: 'preview-vendor-id',
         title: 'Mr.',
@@ -3858,8 +3866,337 @@ export function loginVendor({ email, password }) {
       },
       nextAction: {
         label: 'Back to login',
-        url: '/vendor/login',
+        url: '/infytel/login',
       },
     },
+  }));
+
+  if (!res.ok && res.status === 401 && String(email || '').trim().toLowerCase().endsWith('@infytel.com')) {
+    const adminRes = await adminLogin({ email: String(email || '').trim(), password });
+    if (adminRes?.ok && adminRes?.data?.token) {
+      return {
+        ok: true,
+        status: adminRes.status || 200,
+        isLive: adminRes.isLive,
+        message: adminRes.message || 'Admin login successful.',
+        data: {
+          step: 'signed_in',
+          badge: 'ADMIN LOGIN SUCCESSFUL',
+          headline: "You're signed in.",
+          tokenType: adminRes.data.tokenType || 'Bearer',
+          accessToken: adminRes.data.token,
+          token: adminRes.data.token,
+          expiresAt: adminRes.data.expiresAt || null,
+          accountType: 'ADMIN',
+          userType: 'admin',
+          admin: adminRes.data.admin,
+        },
+      };
+    }
+  }
+
+  return res;
+}
+
+export const loginVendor = commonLogin;
+
+/* =========================================================
+   ADMIN CMS & TWO-STEP APPROVAL WORKFLOW APIs
+   Admin 1 (EDITOR) edits home sections -> submits PENDING change
+   Admin 2 (APPROVER) approves or rejects pending changes
+   ========================================================= */
+export const DEFAULT_ADMIN_VISION_MISSION = {
+  id: 'bbf59d21-8f00-46cc-9703-1baea969b3ab',
+  headline:
+    "Business growth is our core motivation. We seek out the best technology in the world and make it work for Africa's most forward-thinking companies.",
+  visionTitle: 'Our Vision',
+  visionText:
+    'To be the most trusted technology partner for organisations across global, turning every complex requirement into a solution that works.',
+  visionIcon: 'bullseye',
+  missionTitle: 'Our Mission',
+  missionText:
+    'We are committed to providing exceptional software engineering, cloud architecture, and cybersecurity services. By bridging the gap between business needs and technological capabilities, we help our clients thrive in a digital-first economy.',
+  missionIcon: 'flag',
+  coreValues: ['Listen', 'Recommend', 'Deliver', 'Support'],
+};
+
+const ADMIN_DEMO_RECORD_KEY = 'infytel_admin_demo_vision_mission';
+const ADMIN_DEMO_CHANGES_KEY = 'infytel_admin_demo_changes';
+
+function loadDemoStore(key, fallback) {
+  if (typeof window === 'undefined') return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (_) {
+    return fallback;
+  }
+}
+
+function saveDemoStore(key, value) {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch (_) {
+    // Ignore storage quota errors cleanly
+  }
+}
+
+async function adminRequestJson(path, { method = 'GET', body, token } = {}, fallbackFactory) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  try {
+    const res = await fetchWithTimeout(
+      `${API_BASE_URL}${path}`,
+      {
+        method,
+        headers,
+        ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+      },
+      7000
+    );
+    const json = await res.json().catch(() => ({}));
+    if (res.ok && json?.success) {
+      return {
+        ok: true,
+        status: res.status,
+        message: json.message || 'Success',
+        data: json.data,
+        raw: json,
+        isLive: true,
+      };
+    }
+    return {
+      ok: false,
+      status: res.status,
+      message: json?.message || `Request failed (${res.status})`,
+      errors: json?.errors || null,
+      data: json?.data || null,
+      isLive: true,
+    };
+  } catch (err) {
+    console.info(`[Infytel Admin API] Offline fallback for ${path}:`, err.message);
+    return fallbackFactory ? fallbackFactory() : { ok: false, status: 0, message: err.message, isLive: false };
+  }
+}
+
+export function adminLogin({ email, password }) {
+  return adminRequestJson('/admin/login', { method: 'POST', body: { email, password } }, () => {
+    const normalized = String(email || '').trim().toLowerCase();
+    if (normalized === 'admin1@infytel.com' && password === 'Test1234') {
+      return {
+        ok: true,
+        status: 200,
+        isLive: false,
+        message: 'Admin login successful',
+        data: {
+          token: 'demo-admin1-editor-token',
+          tokenType: 'Bearer',
+          expiresAt: new Date(Date.now() + 86400000).toISOString(),
+          admin: {
+            id: '8efc81a6-6711-4a74-a3e7-9529aacbd685',
+            email: 'admin1@infytel.com',
+            role: 'EDITOR',
+            isActive: true,
+          },
+        },
+      };
+    }
+    if (normalized === 'admin2@infytel.com' && password === 'Test9876') {
+      return {
+        ok: true,
+        status: 200,
+        isLive: false,
+        message: 'Admin login successful',
+        data: {
+          token: 'demo-admin2-approver-token',
+          tokenType: 'Bearer',
+          expiresAt: new Date(Date.now() + 86400000).toISOString(),
+          admin: {
+            id: 'f76109d5-bbea-40f9-bc83-834bdd7c09dd',
+            email: 'admin2@infytel.com',
+            role: 'APPROVER',
+            isActive: true,
+          },
+        },
+      };
+    }
+    return {
+      ok: false,
+      status: 401,
+      isLive: false,
+      message: 'Invalid admin credentials. Please check your email and password.',
+    };
+  });
+}
+
+export function getAdminProfile(token) {
+  return adminRequestJson('/admin/profile', { method: 'GET', token }, () => {
+    const isApprover = String(token || '').includes('admin2');
+    return {
+      ok: true,
+      status: 200,
+      isLive: false,
+      message: 'Admin profile fetched successfully',
+      data: isApprover
+        ? { id: 'f76109d5-bbea-40f9-bc83-834bdd7c09dd', email: 'admin2@infytel.com', role: 'APPROVER', isActive: true }
+        : { id: '8efc81a6-6711-4a74-a3e7-9529aacbd685', email: 'admin1@infytel.com', role: 'EDITOR', isActive: true },
+    };
+  });
+}
+
+export function getAdminHomeSection(section = 'vision-mission', token) {
+  return adminRequestJson(`/admin/home/${encodeURIComponent(section)}`, { method: 'GET', token }, () => {
+    const record = loadDemoStore(ADMIN_DEMO_RECORD_KEY, DEFAULT_ADMIN_VISION_MISSION);
+    return {
+      ok: true,
+      status: 200,
+      isLive: false,
+      data: [record],
+    };
+  });
+}
+
+export function updateAdminHomeSection(section = 'vision-mission', id, payload, token) {
+  return adminRequestJson(
+    `/admin/home/${encodeURIComponent(section)}/${encodeURIComponent(id)}`,
+    { method: 'PATCH', body: payload, token },
+    () => {
+      const currentRecord = loadDemoStore(ADMIN_DEMO_RECORD_KEY, DEFAULT_ADMIN_VISION_MISSION);
+      const oldValues = {};
+      const newValues = {};
+      Object.keys(payload || {}).forEach((k) => {
+        if (JSON.stringify(currentRecord[k]) !== JSON.stringify(payload[k])) {
+          oldValues[k] = currentRecord[k];
+          newValues[k] = payload[k];
+        }
+      });
+      const now = new Date().toISOString();
+      const changeReq = {
+        id: `demo-change-${Date.now()}`,
+        targetModel: section,
+        targetId: id,
+        oldValues,
+        newValues,
+        status: 'PENDING',
+        submittedById: '8efc81a6-6711-4a74-a3e7-9529aacbd685',
+        reviewedById: null,
+        rejectionReason: null,
+        reviewedAt: null,
+        createdAt: now,
+        updatedAt: now,
+        submittedBy: { id: '8efc81a6-6711-4a74-a3e7-9529aacbd685', email: 'admin1@infytel.com', role: 'EDITOR' },
+        reviewedBy: null,
+      };
+      const list = loadDemoStore(ADMIN_DEMO_CHANGES_KEY, []);
+      saveDemoStore(ADMIN_DEMO_CHANGES_KEY, [changeReq, ...list]);
+      return {
+        ok: true,
+        status: 200,
+        isLive: false,
+        message: `${section} changes submitted for approval`,
+        data: changeReq,
+      };
+    }
+  );
+}
+
+export function getAdminHomeChanges(token) {
+  return adminRequestJson('/admin/home/changes', { method: 'GET', token }, () => {
+    const list = loadDemoStore(ADMIN_DEMO_CHANGES_KEY, []);
+    return {
+      ok: true,
+      status: 200,
+      isLive: false,
+      data: list,
+    };
+  });
+}
+
+export function getAdminHomeChangeById(id, token) {
+  return adminRequestJson(`/admin/home/changes/${encodeURIComponent(id)}`, { method: 'GET', token }, () => {
+    const list = loadDemoStore(ADMIN_DEMO_CHANGES_KEY, []);
+    const found = list.find((c) => c.id === id) || null;
+    return {
+      ok: Boolean(found),
+      status: found ? 200 : 404,
+      isLive: false,
+      data: found,
+    };
+  });
+}
+
+export function approveAdminHomeChange(id, token) {
+  return adminRequestJson(`/admin/home/changes/${encodeURIComponent(id)}/approve`, { method: 'PATCH', token }, () => {
+    const list = loadDemoStore(ADMIN_DEMO_CHANGES_KEY, []);
+    const currentRecord = loadDemoStore(ADMIN_DEMO_RECORD_KEY, DEFAULT_ADMIN_VISION_MISSION);
+    let updatedReq = null;
+    let updatedRecord = { ...currentRecord };
+    const now = new Date().toISOString();
+    const nextList = list.map((item) => {
+      if (item.id !== id) return item;
+      updatedRecord = { ...currentRecord, ...(item.newValues || {}), updatedAt: now };
+      updatedReq = {
+        ...item,
+        status: 'APPROVED',
+        reviewedById: 'f76109d5-bbea-40f9-bc83-834bdd7c09dd',
+        reviewedAt: now,
+        updatedAt: now,
+        reviewedBy: { id: 'f76109d5-bbea-40f9-bc83-834bdd7c09dd', email: 'admin2@infytel.com', role: 'APPROVER' },
+      };
+      return updatedReq;
+    });
+    saveDemoStore(ADMIN_DEMO_CHANGES_KEY, nextList);
+    saveDemoStore(ADMIN_DEMO_RECORD_KEY, updatedRecord);
+    return {
+      ok: true,
+      status: 200,
+      isLive: false,
+      message: 'Home content changes approved successfully',
+      data: { request: updatedReq, updatedRecord },
+    };
+  });
+}
+
+export function rejectAdminHomeChange(id, rejectionReason, token) {
+  return adminRequestJson(
+    `/admin/home/changes/${encodeURIComponent(id)}/reject`,
+    { method: 'PATCH', body: { rejectionReason }, token },
+    () => {
+      const list = loadDemoStore(ADMIN_DEMO_CHANGES_KEY, []);
+      let updatedReq = null;
+      const now = new Date().toISOString();
+      const nextList = list.map((item) => {
+        if (item.id !== id) return item;
+        updatedReq = {
+          ...item,
+          status: 'REJECTED',
+          rejectionReason,
+          reviewedById: 'f76109d5-bbea-40f9-bc83-834bdd7c09dd',
+          reviewedAt: now,
+          updatedAt: now,
+          reviewedBy: { id: 'f76109d5-bbea-40f9-bc83-834bdd7c09dd', email: 'admin2@infytel.com', role: 'APPROVER' },
+        };
+        return updatedReq;
+      });
+      saveDemoStore(ADMIN_DEMO_CHANGES_KEY, nextList);
+      return {
+        ok: true,
+        status: 200,
+        isLive: false,
+        message: 'Home content changes rejected',
+        data: updatedReq,
+      };
+    }
+  );
+}
+
+export function adminLogout(token) {
+  return adminRequestJson('/admin/logout', { method: 'POST', token }, () => ({
+    ok: true,
+    status: 200,
+    isLive: false,
+    message: 'Admin logout successful',
   }));
 }

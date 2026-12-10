@@ -1,11 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Flag, Eye } from 'lucide-react';
+import { ClipboardCheck, Edit3, Flag, Eye } from 'lucide-react';
 import humanHandImg from '../assets/Human_hand .png';
 import aiHandImg from '../assets/AI_hand.png';
 import bulbImg from '../assets/Bulb.png';
 import eyeBgImg from '../assets/Eye.png';
+import { DEFAULT_ADMIN_VISION_MISSION } from '../services/api.js';
 
-export default function VisionMission() {
+export default function VisionMission({
+  data = null,
+  adminRole = null,
+  pendingChangesCount = 0,
+  onOpenAdminEditor = null,
+  onOpenAdminReview = null,
+}) {
   const headerRef = useRef(null);
   const missionRef = useRef(null);
   const visionRef = useRef(null);
@@ -102,25 +109,55 @@ export default function VisionMission() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           {/* Eyebrow */}
           <div
-            className={`flex items-center gap-2.5 mb-5 transition-all duration-700 ${revealEase} ${
+            className={`flex flex-wrap items-center justify-between gap-3 mb-5 transition-all duration-700 ${revealEase} ${
               headerInView ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
             }`}
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#E12C2C] shadow-[0_0_8px_#E12C2C]" />
-            <span className="text-[11px] font-semibold text-[#2AB3E9] uppercase tracking-[0.22em] font-mono">
-              VISION &amp; MISSION
-            </span>
+            <div className="flex items-center gap-2.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#E12C2C] shadow-[0_0_8px_#E12C2C]" />
+              <span className="text-[11px] font-semibold text-[#2AB3E9] uppercase tracking-[0.22em] font-mono">
+                VISION &amp; MISSION
+              </span>
+            </div>
+
+            {adminRole === 'EDITOR' && onOpenAdminEditor && (
+              <button
+                type="button"
+                onClick={onOpenAdminEditor}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#38C6F4] hover:bg-[#56D2FA] text-[#04101E] text-xs font-semibold shadow-[0_6px_20px_rgba(56,198,244,0.3)] transition-all"
+              >
+                <Edit3 className="w-3.5 h-3.5" />
+                <span>Edit Vision &amp; Mission</span>
+              </button>
+            )}
+
+            {adminRole === 'APPROVER' && onOpenAdminReview && (
+              <button
+                type="button"
+                onClick={onOpenAdminReview}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-[#1A140B] text-xs font-semibold shadow-[0_6px_20px_rgba(251,191,36,0.28)] transition-all"
+              >
+                <ClipboardCheck className="w-3.5 h-3.5" />
+                <span>Review Pending ({pendingChangesCount})</span>
+              </button>
+            )}
           </div>
 
-          {/* Headline - exact 3-line sentence formation from design */}
+          {/* Headline */}
           <h2
             className={`text-2xl sm:text-[28px] lg:text-[32px] xl:text-[34px] font-bold text-white tracking-[-0.02em] leading-[1.32] max-w-4xl transition-all duration-[850ms] delay-150 ${revealEase} ${
               headerInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-7'
             }`}
           >
-            Business <span className="text-[#14A8EB]">growth</span> is our core motivation. We seek out <br className="hidden lg:inline" />
-            the best technology in the world and make it work for  <br className="hidden lg:inline" />
-             the globe&apos;s most forward-thinking companies.
+            {data?.headline && data.headline !== DEFAULT_ADMIN_VISION_MISSION.headline ? (
+              data.headline
+            ) : (
+              <>
+                Business <span className="text-[#14A8EB]">growth</span> is our core motivation. We seek out <br className="hidden lg:inline" />
+                the best technology in the world and make it work for  <br className="hidden lg:inline" />
+                 the globe&apos;s most forward-thinking companies.
+              </>
+            )}
           </h2>
         </div>
       </div>
@@ -187,11 +224,19 @@ export default function VisionMission() {
                   <Flag className="w-4 h-4" />
                 </div>
                 <h3 className="text-2xl sm:text-[26px] font-bold tracking-tight flex items-center">
-                  <span className="text-white">The</span>
-                  <span className="text-white/80 font-light mx-1.5">|</span>
-                  <span className="text-[#1AA7EC] drop-shadow-[0_0_14px_rgba(26,167,236,0.45)]">
-                    Mission
-                  </span>
+                  {data?.missionTitle && data.missionTitle !== DEFAULT_ADMIN_VISION_MISSION.missionTitle ? (
+                    <span className="text-[#1AA7EC] drop-shadow-[0_0_14px_rgba(26,167,236,0.45)]">
+                      {data.missionTitle}
+                    </span>
+                  ) : (
+                    <>
+                      <span className="text-white">The</span>
+                      <span className="text-white/80 font-light mx-1.5">|</span>
+                      <span className="text-[#1AA7EC] drop-shadow-[0_0_14px_rgba(26,167,236,0.45)]">
+                        Mission
+                      </span>
+                    </>
+                  )}
                 </h3>
               </div>
             </div>
@@ -305,15 +350,21 @@ export default function VisionMission() {
             </div>
           </div>
 
-          {/* Bottom Mission Copy - exact 3-line sentence formation from design */}
+          {/* Bottom Mission Copy */}
           <p
             className={`mt-8 sm:mt-10 text-[#A3B3C6] text-sm sm:text-[15px] lg:text-[15.5px] leading-[1.7] max-w-4xl font-normal transition-all duration-[850ms] delay-300 ${revealEase} ${
               missionInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
             }`}
           >
-            We are committed to providing exceptional software engineering, cloud architecture, <br className="hidden lg:inline" />
-            and cybersecurity services. By bridging the gap between business needs and <br className="hidden lg:inline" />
-            technological capabilities, we help our clients thrive in a digital-first economy.
+            {data?.missionText && data.missionText !== DEFAULT_ADMIN_VISION_MISSION.missionText ? (
+              data.missionText
+            ) : (
+              <>
+                We are committed to providing exceptional software engineering, cloud architecture, <br className="hidden lg:inline" />
+                and cybersecurity services. By bridging the gap between business needs and <br className="hidden lg:inline" />
+                technological capabilities, we help our clients thrive in a digital-first economy.
+              </>
+            )}
           </p>
         </div>
       </div>
@@ -473,22 +524,34 @@ export default function VisionMission() {
                       <Eye className="w-4 h-4" />
                     </div>
                     <h3 className="text-2xl sm:text-[26px] font-bold tracking-tight flex items-center text-[#1AA7EC] drop-shadow-[0_0_14px_rgba(26,167,236,0.45)]">
-                      <span>The</span>
-                      <span className="font-light mx-1.5 opacity-85">|</span>
-                      <span>Vision</span>
+                      {data?.visionTitle && data.visionTitle !== DEFAULT_ADMIN_VISION_MISSION.visionTitle ? (
+                        <span>{data.visionTitle}</span>
+                      ) : (
+                        <>
+                          <span>The</span>
+                          <span className="font-light mx-1.5 opacity-85">|</span>
+                          <span>Vision</span>
+                        </>
+                      )}
                     </h3>
                   </div>
                 </div>
 
-                {/* Bottom-Right Vision Copy - exact 3-line sentence formation ending flush with Vision card right edge */}
+                {/* Bottom-Right Vision Copy */}
                 <p
                   className={`text-[#A3B3C6] text-sm sm:text-[15px] lg:text-[15.5px] leading-[1.7] text-left font-normal transition-all duration-[850ms] delay-300 ${revealEase} ${
                     visionInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
                   }`}
                 >
-                  To be the most trusted technology partner for organisations <br className="hidden lg:inline" />
-                  across Global, turning every complex requirement into a <br className="hidden lg:inline" />
-                  solution that works.
+                  {data?.visionText && data.visionText !== DEFAULT_ADMIN_VISION_MISSION.visionText ? (
+                    data.visionText
+                  ) : (
+                    <>
+                      To be the most trusted technology partner for organisations <br className="hidden lg:inline" />
+                      across Global, turning every complex requirement into a <br className="hidden lg:inline" />
+                      solution that works.
+                    </>
+                  )}
                 </p>
               </div>
             </div>

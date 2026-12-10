@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ArrowRight, Check, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import InfytelLogo from './InfytelLogo.jsx';
 import loginVaultImg from '../assets/login-image.png';
-import { loginVendor } from '../services/api.js';
+import { commonLogin } from '../services/api.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -19,7 +19,7 @@ function VendorLoginVaultVisual() {
       <div className="relative w-full h-full flex items-center justify-center animate-floating">
         <img
           src={loginVaultImg}
-          alt="Infytel Vendor Security Vault"
+          alt="Infytel Account Security Vault"
           className="w-[95%] h-[95%] object-contain drop-shadow-[0_24px_48px_rgba(0,163,224,0.28)]"
         />
       </div>
@@ -27,7 +27,7 @@ function VendorLoginVaultVisual() {
   );
 }
 
-export default function VendorLoginPage({ onNavigate }) {
+export default function VendorLoginPage({ onNavigate, onAdminLoginSuccess }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -57,7 +57,7 @@ export default function VendorLoginPage({ onNavigate }) {
     }
 
     setSubmitting(true);
-    const res = await loginVendor({
+    const res = await commonLogin({
       email: email.trim(),
       password,
     });
@@ -74,11 +74,38 @@ export default function VendorLoginPage({ onNavigate }) {
     }
 
     const payload = res.data || {};
-    if (typeof window !== 'undefined' && payload.accessToken) {
+    const accountProfile =
+      payload.vendor || payload.admin || payload.user || payload.account || null;
+    const resolvedAccountType = String(
+      payload.accountType || payload.userType || accountProfile?.role || ''
+    ).toUpperCase();
+    const isAdminAccount =
+      resolvedAccountType === 'ADMIN' ||
+      resolvedAccountType === 'EDITOR' ||
+      resolvedAccountType === 'APPROVER' ||
+      Boolean(payload.admin);
+
+    if (isAdminAccount && onAdminLoginSuccess && (payload.accessToken || payload.token)) {
+      onAdminLoginSuccess({
+        token: payload.accessToken || payload.token,
+        tokenType: payload.tokenType || 'Bearer',
+        expiresAt: payload.expiresAt || null,
+        admin: payload.admin || accountProfile || { email: email.trim(), role: resolvedAccountType },
+      });
+      return;
+    }
+
+    if (typeof window !== 'undefined' && (payload.accessToken || payload.token)) {
       try {
-        window.localStorage.setItem('infytel_vendor_token', payload.accessToken);
-        if (payload.vendor) {
-          window.localStorage.setItem('infytel_vendor_user', JSON.stringify(payload.vendor));
+        window.localStorage.setItem('infytel_vendor_token', payload.accessToken || payload.token);
+        if (accountProfile) {
+          window.localStorage.setItem('infytel_vendor_user', JSON.stringify(accountProfile));
+        }
+        if (payload.accountType || payload.userType) {
+          window.localStorage.setItem(
+            'infytel_account_type',
+            String(payload.accountType || payload.userType)
+          );
         }
       } catch (_) {
         // Ignore storage quota errors cleanly
@@ -86,7 +113,7 @@ export default function VendorLoginPage({ onNavigate }) {
     }
     setLoginResult(payload);
     if (onNavigate) {
-      onNavigate('vendor-dashboard', null, payload.vendor);
+      onNavigate('vendor-dashboard', null, accountProfile);
       return;
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -107,7 +134,7 @@ export default function VendorLoginPage({ onNavigate }) {
         : 'border-white/[0.1] focus-within:border-[#38BDF8]/65'
     }`;
 
-  const vendor = loginResult?.vendor;
+  const vendor = loginResult?.vendor || loginResult?.user || loginResult?.admin || loginResult?.account;
   const locationParts = [vendor?.city, vendor?.state, vendor?.country].filter(Boolean);
 
   return (
@@ -132,7 +159,7 @@ export default function VendorLoginPage({ onNavigate }) {
                   <span className="text-[#38BDF8]">Partner</span>
                 </h1>
                 <p className="text-xs sm:text-[13.5px] text-slate-400 mb-7">
-                  Log in to your Infytel vendor account.
+                  Log in to your Infytel account.
                 </p>
 
                 <form onSubmit={handleSubmit} noValidate className="space-y-4 max-w-md">
@@ -234,7 +261,7 @@ export default function VendorLoginPage({ onNavigate }) {
                       onClick={() => onNavigate && onNavigate('vendor-register')}
                       className="text-[#38BDF8] hover:underline font-medium"
                     >
-                      Create a vendor account
+                      Create an account
                     </button>
                   </p>
                 </form>
@@ -267,7 +294,7 @@ export default function VendorLoginPage({ onNavigate }) {
                   </div>
 
                   <h2 className="text-xl sm:text-[22px] font-bold text-white leading-snug">
-                    {vendor?.fullName || 'Vendor Partner'}
+                    {vendor?.fullName || 'Infytel Member'}
                   </h2>
                   {vendor?.companyName && (
                     <p className="text-xs text-slate-400 mt-1">{vendor.companyName}</p>
