@@ -106,9 +106,18 @@ export default function VendorLoginPage({ onNavigate, onAdminLoginSuccess }) {
       Boolean(payload.admin) ||
       Boolean(payload.isAdmin) ||
       Boolean(jwtClaims.isAdmin) ||
-      ['ADMIN', 'EDITOR', 'APPROVER', 'ADMIN_EDITOR', 'ADMIN_APPROVER', 'SUPER_ADMIN'].includes(
-        resolvedAccountType
-      ) ||
+      [
+        'ADMIN',
+        'EDITOR',
+        'APPROVER',
+        'ADMIN_EDITOR',
+        'ADMIN_APPROVER',
+        'SUPER_ADMIN',
+        'INFYTEL ADMIN',
+        'INFYTEL_ADMIN',
+        'INFYTEL SUPER USER',
+        'INFYTEL_SUPER_USER',
+      ].includes(resolvedAccountType) ||
       (!payload.vendor && String(email || '').trim().toLowerCase().endsWith('@infytel.com'));
 
     if (isAdminAccount) {
@@ -203,9 +212,9 @@ export default function VendorLoginPage({ onNavigate, onAdminLoginSuccess }) {
             {!loginResult ? (
               <>
                 <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[1.12] mb-2.5">
-                  <span className="text-white">Welcome ,</span>
+                  <span className="text-white">Welcome </span>
                   <br />
-                  <span className="text-[#38BDF8]">Partner</span>
+                  <span className="text-[#38BDF8]">to Infytel</span>
                 </h1>
                 <p className="text-xs sm:text-[13.5px] text-slate-400 mb-7">
                   Log in to your Infytel account.

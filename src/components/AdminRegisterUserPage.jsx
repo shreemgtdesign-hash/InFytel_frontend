@@ -29,11 +29,12 @@ import {
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const USER_TYPE_OPTIONS = [
-  { value: 'vendor', label: 'Vendor' },
   { value: 'partner', label: 'Partner' },
-  { value: 'client', label: 'Client' },
-  { value: 'enterprise', label: 'Enterprise' },
-  { value: 'user', label: 'Standard User' },
+  { value: 'vendor', label: 'Vendor' },
+  { value: 'customer', label: 'Customer' },
+  { value: 'Infytel_admin', label: 'Infytel Admin' },
+  { value: 'Infytel_user', label: 'Infytel User' },
+  { value: 'Infytel_super_user', label: 'Infytel Super User' },
 ];
 
 const PARTNERSHIP_OPTIONS = [

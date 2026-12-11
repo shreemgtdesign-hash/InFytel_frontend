@@ -116,6 +116,7 @@ export default function App() {
   const [adminSession, setAdminSession] = useState(() => loadStoredJson('infytel_admin_session'));
   const [adminChanges, setAdminChanges] = useState([]);
   const [adminEditorOpen, setAdminEditorOpen] = useState(false);
+  const [adminEditorTab, setAdminEditorTab] = useState('vision-mission');
   const [adminReviewOpen, setAdminReviewOpen] = useState(false);
   const [contactData, setContactData] = useState(null);
   const [careerData, setCareerData] = useState(null);
@@ -420,18 +421,19 @@ export default function App() {
     handleNavigate('home');
   };
 
-  const handleApprovedRefreshHome = async (updatedRecord) => {
-    if (updatedRecord) {
+  const handleApprovedRefreshHome = async (updatedRecord, targetModel = 'vision-mission') => {
+    const isVisionMission = !targetModel || targetModel === 'vision-mission';
+    if (updatedRecord && isVisionMission) {
       setHomeData((prev) => (prev ? { ...prev, visionMission: updatedRecord } : prev));
     }
-    const hRes = await getHomeData();
-    if (hRes?.data) {
-      setHomeData((prev) => ({
-        ...hRes.data,
-        ...(updatedRecord ? { visionMission: updatedRecord } : {}),
-        heroSlides: prev?.heroSlides || hRes.data.heroSlides,
-      }));
-    }
+    const [hRes, sRes] = await Promise.all([getHomeData(), getSuccessStories()]);
+    setHomeData((prev) => ({
+      ...(prev || {}),
+      ...(hRes?.data || {}),
+      ...(updatedRecord && isVisionMission ? { visionMission: updatedRecord } : {}),
+      heroSlides: prev?.heroSlides || hRes?.data?.heroSlides,
+      realOutcomes: sRes?.data || hRes?.data?.realOutcomes || prev?.realOutcomes,
+    }));
   };
 
   const handleOpenQuote = (subject = 'Get a quote') => {
@@ -466,6 +468,8 @@ export default function App() {
             adminSession={adminSession}
             editorOpen={adminEditorOpen}
             setEditorOpen={setAdminEditorOpen}
+            editorTab={adminEditorTab}
+            setEditorTab={setAdminEditorTab}
             reviewOpen={adminReviewOpen}
             setReviewOpen={setAdminReviewOpen}
             changes={adminChanges}
@@ -639,12 +643,24 @@ export default function App() {
               data={homeData?.visionMission}
               adminRole={adminSession?.admin?.role || null}
               pendingChangesCount={pendingAdminChangesCount}
-              onOpenAdminEditor={() => setAdminEditorOpen(true)}
+              onOpenAdminEditor={() => {
+                setAdminEditorTab('vision-mission');
+                setAdminEditorOpen(true);
+              }}
               onOpenAdminReview={() => setAdminReviewOpen(true)}
             />
 
             {/* REAL OUTCOMES / SUCCESS STORIES */}
-            <RealOutcomes data={homeData?.realOutcomes} />
+            <RealOutcomes
+              data={homeData?.realOutcomes}
+              adminRole={adminSession?.admin?.role || null}
+              pendingChangesCount={pendingAdminChangesCount}
+              onOpenAdminEditor={() => {
+                setAdminEditorTab('success-stories');
+                setAdminEditorOpen(true);
+              }}
+              onOpenAdminReview={() => setAdminReviewOpen(true)}
+            />
 
             {/* EMPOWERING BUSINESS / ABOUT SECTION */}
             <EmpoweringBusiness 
@@ -761,8 +777,10 @@ export default function App() {
         />
       )}
 
-      {/* Persistent Back to Dashboard shortcut across content pages (hidden on auth & dashboard screens) */}
-      {currentRoute !== 'vendor-dashboard' &&
+      {/* Persistent Back to Dashboard shortcut across sub-pages (hidden on home, auth, admin & dashboard screens) */}
+      {!adminSession &&
+        currentRoute !== 'home' &&
+        currentRoute !== 'vendor-dashboard' &&
         currentRoute !== 'vendor-login' &&
         currentRoute !== 'admin-register-user' && (
         <button

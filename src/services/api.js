@@ -1344,6 +1344,34 @@ export async function getSuccessStories() {
   } catch (err) {
     console.info('[Infytel API] Using cached Success Stories data:', err.message);
   }
+  const demoStories = loadDemoStore(ADMIN_DEMO_SUCCESS_STORIES_KEY, null);
+  if (demoStories) {
+    const kpis = demoStories.kpis || HOME_DEFAULT_DATA.realOutcomes.kpis;
+    const series = demoStories.series || HOME_DEFAULT_DATA.realOutcomes.growthChart.series;
+    const sectors = demoStories.sectors || HOME_DEFAULT_DATA.realOutcomes.sectorBreakdown.sectors;
+    const projectsKpi = kpis.find((k) => k.key === 'projects_delivered');
+    const centerValue = Number(projectsKpi?.value ?? HOME_DEFAULT_DATA.realOutcomes.sectorBreakdown.centerValue ?? 104);
+    return {
+      data: {
+        ...HOME_DEFAULT_DATA.realOutcomes,
+        kpis,
+        growthChart: {
+          ...HOME_DEFAULT_DATA.realOutcomes.growthChart,
+          series,
+        },
+        sectorBreakdown: {
+          ...HOME_DEFAULT_DATA.realOutcomes.sectorBreakdown,
+          centerValue,
+          sectors: sectors.map((sec) => ({
+            ...sec,
+            sharePercent: sec.projectSharePercent,
+            projectsCount: Math.round((centerValue * Number(sec.projectSharePercent || 0)) / 100),
+          })),
+        },
+      },
+      isLive: false,
+    };
+  }
   return { data: HOME_DEFAULT_DATA.realOutcomes, isLive: false };
 }
 
@@ -3915,6 +3943,15 @@ export const DEFAULT_ADMIN_VISION_MISSION = {
 
 const ADMIN_DEMO_RECORD_KEY = 'infytel_admin_demo_vision_mission';
 const ADMIN_DEMO_CHANGES_KEY = 'infytel_admin_demo_changes';
+const ADMIN_DEMO_SUCCESS_STORIES_KEY = 'infytel_admin_demo_success_stories';
+
+function getDefaultSuccessStoriesDemoStore() {
+  return {
+    kpis: HOME_DEFAULT_DATA.realOutcomes.kpis.map((k) => ({ ...k, isActive: true })),
+    series: HOME_DEFAULT_DATA.realOutcomes.growthChart.series.map((s) => ({ ...s })),
+    sectors: HOME_DEFAULT_DATA.realOutcomes.sectorBreakdown.sectors.map((sec) => ({ ...sec })),
+  };
+}
 
 function loadDemoStore(key, fallback) {
   if (typeof window === 'undefined') return fallback;
@@ -4041,6 +4078,18 @@ export function getAdminProfile(token) {
 
 export function getAdminHomeSection(section = 'vision-mission', token) {
   return adminRequestJson(`/admin/home/${encodeURIComponent(section)}`, { method: 'GET', token }, () => {
+    if (section === 'success-stories') {
+      const store = loadDemoStore(ADMIN_DEMO_SUCCESS_STORIES_KEY, getDefaultSuccessStoriesDemoStore());
+      return { ok: true, status: 200, isLive: false, data: store.kpis };
+    }
+    if (section === 'growth') {
+      const store = loadDemoStore(ADMIN_DEMO_SUCCESS_STORIES_KEY, getDefaultSuccessStoriesDemoStore());
+      return { ok: true, status: 200, isLive: false, data: store.series };
+    }
+    if (section === 'industries') {
+      const store = loadDemoStore(ADMIN_DEMO_SUCCESS_STORIES_KEY, getDefaultSuccessStoriesDemoStore());
+      return { ok: true, status: 200, isLive: false, data: store.sectors };
+    }
     const record = loadDemoStore(ADMIN_DEMO_RECORD_KEY, DEFAULT_ADMIN_VISION_MISSION);
     return {
       ok: true,
@@ -4056,7 +4105,19 @@ export function updateAdminHomeSection(section = 'vision-mission', id, payload, 
     `/admin/home/${encodeURIComponent(section)}/${encodeURIComponent(id)}`,
     { method: 'PATCH', body: payload, token },
     () => {
-      const currentRecord = loadDemoStore(ADMIN_DEMO_RECORD_KEY, DEFAULT_ADMIN_VISION_MISSION);
+      let currentRecord = {};
+      if (section === 'vision-mission') {
+        currentRecord = loadDemoStore(ADMIN_DEMO_RECORD_KEY, DEFAULT_ADMIN_VISION_MISSION);
+      } else {
+        const store = loadDemoStore(ADMIN_DEMO_SUCCESS_STORIES_KEY, getDefaultSuccessStoriesDemoStore());
+        const list =
+          section === 'success-stories'
+            ? store.kpis
+            : section === 'growth'
+              ? store.series
+              : store.sectors;
+        currentRecord = list.find((r) => r.id === id) || {};
+      }
       const oldValues = {};
       const newValues = {};
       Object.keys(payload || {}).forEach((k) => {
@@ -4086,7 +4147,7 @@ export function updateAdminHomeSection(section = 'vision-mission', id, payload, 
       saveDemoStore(ADMIN_DEMO_CHANGES_KEY, [changeReq, ...list]);
       return {
         ok: true,
-        status: 200,
+        status: 201,
         isLive: false,
         message: `${section} changes submitted for approval`,
         data: changeReq,
@@ -4124,12 +4185,62 @@ export function approveAdminHomeChange(id, token) {
   return adminRequestJson(`/admin/home/changes/${encodeURIComponent(id)}/approve`, { method: 'PATCH', token }, () => {
     const list = loadDemoStore(ADMIN_DEMO_CHANGES_KEY, []);
     const currentRecord = loadDemoStore(ADMIN_DEMO_RECORD_KEY, DEFAULT_ADMIN_VISION_MISSION);
+    const storiesStore = loadDemoStore(ADMIN_DEMO_SUCCESS_STORIES_KEY, getDefaultSuccessStoriesDemoStore());
     let updatedReq = null;
     let updatedRecord = { ...currentRecord };
     const now = new Date().toISOString();
     const nextList = list.map((item) => {
       if (item.id !== id) return item;
-      updatedRecord = { ...currentRecord, ...(item.newValues || {}), updatedAt: now };
+      if (item.targetModel === 'success-stories') {
+        let updatedKpi = null;
+        storiesStore.kpis = storiesStore.kpis.map((k) => {
+          if (k.id !== item.targetId) return k;
+          updatedKpi = { ...k, ...(item.newValues || {}), updatedAt: now };
+          return updatedKpi;
+        });
+        if (updatedKpi && storiesStore.series.length > 0) {
+          const lastIdx = storiesStore.series.length - 1;
+          if (updatedKpi.key === 'projects_delivered') {
+            storiesStore.series[lastIdx] = { ...storiesStore.series[lastIdx], projectsCount: Number(updatedKpi.value) };
+          } else if (updatedKpi.key === 'active_clients') {
+            storiesStore.series[lastIdx] = { ...storiesStore.series[lastIdx], clientsCount: Number(updatedKpi.value) };
+          }
+        }
+        updatedRecord = updatedKpi || updatedRecord;
+      } else if (item.targetModel === 'growth') {
+        let updatedRow = null;
+        let updatedIdx = -1;
+        storiesStore.series = storiesStore.series.map((row, idx) => {
+          if (row.id !== item.targetId) return row;
+          updatedIdx = idx;
+          updatedRow = { ...row, ...(item.newValues || {}) };
+          return updatedRow;
+        });
+        if (updatedRow && updatedIdx === storiesStore.series.length - 1) {
+          storiesStore.kpis = storiesStore.kpis.map((k) => {
+            if (k.key === 'projects_delivered' && item.newValues?.projectsCount !== undefined) {
+              return { ...k, value: Number(item.newValues.projectsCount), updatedAt: now };
+            }
+            if (k.key === 'active_clients' && item.newValues?.clientsCount !== undefined) {
+              return { ...k, value: Number(item.newValues.clientsCount), updatedAt: now };
+            }
+            return k;
+          });
+        }
+        updatedRecord = updatedRow || updatedRecord;
+      } else if (item.targetModel === 'industries') {
+        let updatedSec = null;
+        storiesStore.sectors = storiesStore.sectors.map((sec) => {
+          if (sec.id !== item.targetId) return sec;
+          updatedSec = { ...sec, ...(item.newValues || {}) };
+          return updatedSec;
+        });
+        updatedRecord = updatedSec || updatedRecord;
+      } else {
+        updatedRecord = { ...currentRecord, ...(item.newValues || {}), updatedAt: now };
+        saveDemoStore(ADMIN_DEMO_RECORD_KEY, updatedRecord);
+      }
+
       updatedReq = {
         ...item,
         status: 'APPROVED',
@@ -4141,7 +4252,7 @@ export function approveAdminHomeChange(id, token) {
       return updatedReq;
     });
     saveDemoStore(ADMIN_DEMO_CHANGES_KEY, nextList);
-    saveDemoStore(ADMIN_DEMO_RECORD_KEY, updatedRecord);
+    saveDemoStore(ADMIN_DEMO_SUCCESS_STORIES_KEY, storiesStore);
     return {
       ok: true,
       status: 200,

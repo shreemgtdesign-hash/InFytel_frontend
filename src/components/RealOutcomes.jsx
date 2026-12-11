@@ -1,7 +1,13 @@
 import React, { useState } from 'react';
-import { Target, Users, Layers, Building2, ArrowUpRight, X } from 'lucide-react';
+import { Target, Users, Layers, Building2, ArrowUpRight, X, Edit3, ClipboardCheck } from 'lucide-react';
 
-export default function RealOutcomes({ data }) {
+export default function RealOutcomes({
+  data,
+  adminRole = null,
+  pendingChangesCount = 0,
+  onOpenAdminEditor,
+  onOpenAdminReview,
+}) {
   const badge = data?.badge || "SUCCESS STORIES";
   const headline = data?.headline || "Real outcomes for real businesses";
   const subtitle = data?.subtitle || "How we've helped banks, retailers and insurers solve hard problems with the right technology.";
@@ -27,7 +33,8 @@ export default function RealOutcomes({ data }) {
 
   // Sector Breakdown Data
   const sectorBreakdown = data?.sectorBreakdown || {};
-  const centerValue = sectorBreakdown?.centerValue || 104;
+  const projectsKpiVal = kpis.find((k) => k.key === 'projects_delivered')?.value;
+  const centerValue = sectorBreakdown?.centerValue ?? projectsKpiVal ?? 104;
   const centerLabel = sectorBreakdown?.centerLabel || 'projects';
   const rawSectors = sectorBreakdown?.sectors || [
     { name: 'Financial Services', slug: 'financial-services', projectSharePercent: 75, chartColor: '#00B4D8' },
@@ -67,9 +74,28 @@ export default function RealOutcomes({ data }) {
   const unitLabel = isProjects ? 'projects delivered' : 'active clients';
   const currentSubtitle = isProjects ? 'Projects delivered per year' : 'Active clients per year';
 
-  // Y-axis bounds & ticks
-  const maxY = isProjects ? 120 : 100;
-  const yTicks = isProjects ? [120, 90, 60, 30, 0] : [100, 75, 50, 25, 0];
+  // Dynamic Y-axis bounds & ticks supporting updated projectsCount / clientsCount values
+  const metricValues = series.map((item) =>
+    Number(isProjects ? item.projectsCount : item.clientsCount) || 0
+  );
+  const maxDataVal = Math.max(0, ...metricValues);
+  const apiTicksRaw = isProjects
+    ? growthChart?.yAxisTicksByMetric?.projects || growthChart?.yAxisTicks
+    : growthChart?.yAxisTicksByMetric?.clients;
+  let yTicks;
+  if (
+    Array.isArray(apiTicksRaw) &&
+    apiTicksRaw.length >= 2 &&
+    Math.max(...apiTicksRaw) >= maxDataVal
+  ) {
+    yTicks = [...apiTicksRaw].sort((a, b) => b - a);
+  } else {
+    const rawStep = Math.max(maxDataVal, isProjects ? 100 : 80) / 4;
+    const niceStep = Math.max(10, Math.ceil(rawStep / 10) * 10);
+    const roundedStep = niceStep <= 25 ? 25 : Math.ceil(niceStep / 25) * 25;
+    yTicks = [roundedStep * 4, roundedStep * 3, roundedStep * 2, roundedStep, 0];
+  }
+  const maxY = Math.max(1, yTicks[0] || 100);
 
   const svgWidth = 540;
   const svgHeight = 240;
@@ -84,8 +110,9 @@ export default function RealOutcomes({ data }) {
 
   // Compute points
   const points = series.map((item, idx) => {
-    const val = isProjects ? item.projectsCount : item.clientsCount;
-    const x = padLeft + (idx / (series.length - 1)) * chartW;
+    const val = Number(isProjects ? item.projectsCount : item.clientsCount) || 0;
+    const x =
+      series.length > 1 ? padLeft + (idx / (series.length - 1)) * chartW : padLeft + chartW / 2;
     const y = baselineY - (val / maxY) * chartH;
     return { x, y, val, year: item.year };
   });
@@ -115,33 +142,35 @@ export default function RealOutcomes({ data }) {
     ? `${linePath} L ${points[points.length - 1].x.toFixed(1)},${baselineY} L ${points[0].x.toFixed(1)},${baselineY} Z`
     : '';
 
-  const activePt = points[activePointIdx] || points[0];
+  const safeActiveIdx = Math.min(activePointIdx, Math.max(0, points.length - 1));
+  const activePt = points[safeActiveIdx] || points[0];
 
-  // Donut Arc visual ordering matching reference image media_1795601804773_8957dea3.jpg:
-  // Clockwise from 12 o'clock:
-  // 1. Financial Services (Cyan, right)
-  // 2. Hospitality (White, bottom)
-  // 3. Real Estate (Coral/Pink, bottom-left)
-  // 4. Government (Orange, top-left)
+  // Donut Arc visual ordering matching reference design while staying dynamic for any sector shares
   const donutVisualOrder = ['Financial Services', 'Hospitality', 'Real Estate', 'Government'];
-  const orderedSectorsForDonut = donutVisualOrder.map(name => {
-    return rawSectors.find(s => s.name === name) || { name, projectSharePercent: 25, chartColor: '#00B4D8' };
-  });
+  const orderedMatches = donutVisualOrder
+    .map((name) => rawSectors.find((s) => s.name === name))
+    .filter(Boolean);
+  const extraSectors = rawSectors.filter((s) => !donutVisualOrder.includes(s.name));
+  const orderedSectorsForDonut = [...orderedMatches, ...extraSectors];
 
   const donutRadius = 66;
   const donutCircumference = 2 * Math.PI * donutRadius;
-  const totalSectorWeight = orderedSectorsForDonut.reduce((acc, s) => acc + (s.projectSharePercent || 0), 0) || 1;
+  const getSectorShare = (sec) => Number(sec?.projectSharePercent ?? sec?.sharePercent ?? 0);
+  const totalSectorWeight =
+    orderedSectorsForDonut.reduce((acc, s) => acc + getSectorShare(s), 0) || 1;
   const gapAngle = 5; // Clean visual gap between arcs
 
   let accumulatedLength = 0;
   const donutSlices = orderedSectorsForDonut.map((sector) => {
-    const fraction = (sector.projectSharePercent || 0) / totalSectorWeight;
+    const shareVal = getSectorShare(sector);
+    const fraction = shareVal / totalSectorWeight;
     const sliceLength = fraction * donutCircumference;
     const strokeDash = Math.max(0, sliceLength - gapAngle);
     const dashOffset = -accumulatedLength;
     accumulatedLength += sliceLength;
     return {
       ...sector,
+      shareVal,
       strokeDasharray: `${strokeDash} ${donutCircumference - strokeDash}`,
       strokeDashoffset: dashOffset
     };
@@ -153,17 +182,41 @@ export default function RealOutcomes({ data }) {
     : null;
 
   return (
-    <div className="w-full py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 select-none transition-colors duration-300" style={{ backgroundColor: '#04142A' }}>
+    <div id="success-stories" className="w-full py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 select-none transition-colors duration-300" style={{ backgroundColor: '#04142A' }}>
       <section className="max-w-7xl mx-auto">
         
         {/* 1. Section Header */}
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10 sm:mb-12">
           <div>
-            <div className="flex items-center gap-2 mb-3">
-              <span className="w-2 h-2 rounded-full bg-[#E12C2C] shadow-[0_0_8px_#E12C2C]"></span>
-              <span className="text-xs font-semibold text-slate-400 uppercase tracking-widest font-mono">
-                {badge}
-              </span>
+            <div className="flex flex-wrap items-center gap-3 mb-3">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#E12C2C] shadow-[0_0_8px_#E12C2C]"></span>
+                <span className="text-xs font-semibold text-slate-400 uppercase tracking-widest font-mono">
+                  {badge}
+                </span>
+              </div>
+
+              {adminRole === 'EDITOR' && onOpenAdminEditor && (
+                <button
+                  type="button"
+                  onClick={onOpenAdminEditor}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#38C6F4] hover:bg-[#56D2FA] text-[#04101E] text-[11px] font-semibold shadow-[0_6px_20px_rgba(56,198,244,0.3)] transition-all"
+                >
+                  <Edit3 className="w-3 h-3" />
+                  <span>Edit Counts &amp; Charts</span>
+                </button>
+              )}
+
+              {adminRole === 'APPROVER' && onOpenAdminReview && (
+                <button
+                  type="button"
+                  onClick={onOpenAdminReview}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 hover:bg-amber-300 text-[#1A140B] text-[11px] font-semibold shadow-[0_6px_20px_rgba(251,191,36,0.28)] transition-all"
+                >
+                  <ClipboardCheck className="w-3 h-3" />
+                  <span>Review Pending ({pendingChangesCount})</span>
+                </button>
+              )}
             </div>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight">
               Real outcomes for <br className="hidden sm:inline" />
@@ -349,7 +402,7 @@ export default function RealOutcomes({ data }) {
 
                 {/* Data Points on the Curve */}
                 {points.map((pt, idx) => {
-                  const isActive = idx === activePointIdx;
+                  const isActive = idx === safeActiveIdx;
                   return (
                     <g key={idx} className="cursor-pointer" onClick={() => setActivePointIdx(idx)}>
                       {isActive ? (
@@ -429,9 +482,9 @@ export default function RealOutcomes({ data }) {
                     x={pt.x}
                     y={baselineY + 22}
                     textAnchor="middle"
-                    fill={idx === activePointIdx ? '#FFFFFF' : '#94A3B8'}
+                    fill={idx === safeActiveIdx ? '#FFFFFF' : '#94A3B8'}
                     fontSize="11.5"
-                    fontWeight={idx === activePointIdx ? 'bold' : 'normal'}
+                    fontWeight={idx === safeActiveIdx ? 'bold' : 'normal'}
                     fontFamily="monospace"
                   >
                     {pt.year}
@@ -492,14 +545,19 @@ export default function RealOutcomes({ data }) {
                   {currentHoveredSectorObj ? (
                     <>
                       <span className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-none mb-0.5 font-mono">
-                        {currentHoveredSectorObj.projectSharePercent}%
+                        {getSectorShare(currentHoveredSectorObj)}%
                       </span>
                       <span 
-                        className="text-[11px] sm:text-xs font-semibold px-2 py-0.5 rounded-full mt-0.5 max-w-[110px] truncate"
+                        className="text-[11px] sm:text-xs font-semibold px-2 py-0.5 rounded-full mt-0.5 max-w-[120px] truncate"
                         style={{ color: currentHoveredSectorObj.chartColor }}
                       >
                         {currentHoveredSectorObj.name}
                       </span>
+                      {currentHoveredSectorObj.projectsCount !== undefined && (
+                        <span className="text-[10px] text-slate-400 font-mono">
+                          {currentHoveredSectorObj.projectsCount} projects
+                        </span>
+                      )}
                     </>
                   ) : (
                     <>
@@ -555,7 +613,7 @@ export default function RealOutcomes({ data }) {
                     <span className={`text-xs sm:text-sm font-bold font-mono transition-colors ${
                       isHovered ? 'text-white' : 'text-slate-200'
                     }`}>
-                      {sec.projectSharePercent}%
+                      {getSectorShare(sec)}%
                     </span>
                   </div>
                 );

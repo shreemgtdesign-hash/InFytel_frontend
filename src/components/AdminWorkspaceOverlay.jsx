@@ -1,13 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import {
+  BarChart3,
   CheckCircle2,
   ClipboardCheck,
   Clock,
   Edit3,
   Eye,
   LogOut,
+  PieChart,
   RefreshCw,
   ShieldCheck,
+  Target,
   X,
   XCircle,
 } from 'lucide-react';
@@ -42,6 +45,8 @@ export default function AdminWorkspaceOverlay({
   adminSession,
   editorOpen,
   setEditorOpen,
+  editorTab = 'vision-mission',
+  setEditorTab,
   reviewOpen,
   setReviewOpen,
   changes,
@@ -54,7 +59,15 @@ export default function AdminWorkspaceOverlay({
   const isEditor = admin?.role === 'EDITOR';
   const isApprover = admin?.role === 'APPROVER';
 
-  // Editor State (Admin 1)
+  const [localTab, setLocalTab] = useState(editorTab);
+  const activeTab = setEditorTab ? editorTab : localTab;
+  const selectTab = (tab) => {
+    setEditFeedback({ type: '', text: '' });
+    if (setEditorTab) setEditorTab(tab);
+    else setLocalTab(tab);
+  };
+
+  // Vision & Mission Editor State (Admin 1)
   const [sectionRecord, setSectionRecord] = useState(DEFAULT_ADMIN_VISION_MISSION);
   const [formState, setFormState] = useState({
     headline: DEFAULT_ADMIN_VISION_MISSION.headline,
@@ -64,6 +77,15 @@ export default function AdminWorkspaceOverlay({
     missionText: DEFAULT_ADMIN_VISION_MISSION.missionText,
     coreValuesText: DEFAULT_ADMIN_VISION_MISSION.coreValues.join(', '),
   });
+
+  // Success Stories (KPIs, Growth, Industries) Editor State
+  const [origKpis, setOrigKpis] = useState([]);
+  const [kpiDrafts, setKpiDrafts] = useState([]);
+  const [origGrowth, setOrigGrowth] = useState([]);
+  const [growthDrafts, setGrowthDrafts] = useState([]);
+  const [origIndustries, setOrigIndustries] = useState([]);
+  const [industryDrafts, setIndustryDrafts] = useState([]);
+
   const [loadingSection, setLoadingSection] = useState(false);
   const [submittingEdit, setSubmittingEdit] = useState(false);
   const [editFeedback, setEditFeedback] = useState({ type: '', text: '' });
@@ -79,9 +101,15 @@ export default function AdminWorkspaceOverlay({
   const loadSectionData = async () => {
     if (!token) return;
     setLoadingSection(true);
-    const res = await getAdminHomeSection('vision-mission', token);
+    const [vmRes, kpiRes, growthRes, indRes] = await Promise.all([
+      getAdminHomeSection('vision-mission', token),
+      getAdminHomeSection('success-stories', token),
+      getAdminHomeSection('growth', token),
+      getAdminHomeSection('industries', token),
+    ]);
     setLoadingSection(false);
-    const rec = Array.isArray(res.data) ? res.data[0] : res.data;
+
+    const rec = Array.isArray(vmRes.data) ? vmRes.data[0] : vmRes.data;
     if (rec) {
       setSectionRecord(rec);
       setFormState({
@@ -92,6 +120,24 @@ export default function AdminWorkspaceOverlay({
         missionText: rec.missionText || '',
         coreValuesText: Array.isArray(rec.coreValues) ? rec.coreValues.join(', ') : '',
       });
+    }
+
+    if (kpiRes.ok && Array.isArray(kpiRes.data)) {
+      const sorted = [...kpiRes.data].sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
+      setOrigKpis(sorted);
+      setKpiDrafts(sorted.map((k) => ({ ...k })));
+    }
+    if (growthRes.ok && Array.isArray(growthRes.data)) {
+      const sorted = [...growthRes.data].sort((a, b) => (a.year || 0) - (b.year || 0));
+      setOrigGrowth(sorted);
+      setGrowthDrafts(sorted.map((g) => ({ ...g })));
+    }
+    if (indRes.ok && Array.isArray(indRes.data)) {
+      const sorted = [...indRes.data].sort(
+        (a, b) => (a.outcomeDisplayOrder || 0) - (b.outcomeDisplayOrder || 0)
+      );
+      setOrigIndustries(sorted);
+      setIndustryDrafts(sorted.map((ind) => ({ ...ind })));
     }
   };
 
@@ -127,8 +173,8 @@ export default function AdminWorkspaceOverlay({
       ? changes || []
       : (changes || []).filter((c) => c.status === activeFilter);
 
-  const handleJumpToVisionMission = () => {
-    const el = document.getElementById('vision-mission');
+  const handleJumpToSection = (sectionId) => {
+    const el = document.getElementById(sectionId);
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -136,61 +182,140 @@ export default function AdminWorkspaceOverlay({
     e.preventDefault();
     setEditFeedback({ type: '', text: '' });
 
-    const parsedCoreValues = formState.coreValuesText
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
+    if (activeTab === 'vision-mission') {
+      const parsedCoreValues = formState.coreValuesText
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
 
-    const candidate = {
-      headline: formState.headline.trim(),
-      visionTitle: formState.visionTitle.trim(),
-      visionText: formState.visionText.trim(),
-      missionTitle: formState.missionTitle.trim(),
-      missionText: formState.missionText.trim(),
-      coreValues: parsedCoreValues,
-    };
+      const candidate = {
+        headline: formState.headline.trim(),
+        visionTitle: formState.visionTitle.trim(),
+        visionText: formState.visionText.trim(),
+        missionTitle: formState.missionTitle.trim(),
+        missionText: formState.missionText.trim(),
+        coreValues: parsedCoreValues,
+      };
 
-    // Only send modified fields cleanly matching API PATCH spec
-    const diffPayload = {};
-    Object.keys(candidate).forEach((key) => {
-      if (JSON.stringify(candidate[key]) !== JSON.stringify(sectionRecord[key])) {
-        diffPayload[key] = candidate[key];
+      const diffPayload = {};
+      Object.keys(candidate).forEach((key) => {
+        if (JSON.stringify(candidate[key]) !== JSON.stringify(sectionRecord[key])) {
+          diffPayload[key] = candidate[key];
+        }
+      });
+
+      if (Object.keys(diffPayload).length === 0) {
+        setEditFeedback({
+          type: 'error',
+          text: 'No changes detected. Modify at least one field before submitting for approval.',
+        });
+        return;
       }
-    });
 
-    if (Object.keys(diffPayload).length === 0) {
+      setSubmittingEdit(true);
+      const res = await updateAdminHomeSection(
+        'vision-mission',
+        sectionRecord.id || DEFAULT_ADMIN_VISION_MISSION.id,
+        diffPayload,
+        token
+      );
+      setSubmittingEdit(false);
+
+      if (!res.ok) {
+        setEditFeedback({
+          type: 'error',
+          text: res.message || 'Could not submit Vision & Mission changes.',
+        });
+        return;
+      }
+
+      setEditFeedback({
+        type: 'success',
+        text: res.message || 'vision-mission changes submitted for approval (Admin 2).',
+      });
+      await refreshChangesList();
+      return;
+    }
+
+    // Success Stories KPIs | Growth Graph | Sector Piechart batch diff submission
+    const pendingPayloads = [];
+    if (activeTab === 'success-stories') {
+      kpiDrafts.forEach((draft) => {
+        const orig = origKpis.find((o) => o.id === draft.id);
+        if (!orig) return;
+        const nextVal = Number(draft.value);
+        if (!Number.isFinite(nextVal) || nextVal < 0) return;
+        if (nextVal !== Number(orig.value)) {
+          pendingPayloads.push({ section: 'success-stories', id: draft.id, body: { value: nextVal } });
+        }
+      });
+    } else if (activeTab === 'growth') {
+      growthDrafts.forEach((draft) => {
+        const orig = origGrowth.find((o) => o.id === draft.id);
+        if (!orig) return;
+        const body = {};
+        const nextProj = Number(draft.projectsCount);
+        const nextClients = Number(draft.clientsCount);
+        if (Number.isFinite(nextProj) && nextProj >= 0 && nextProj !== Number(orig.projectsCount)) {
+          body.projectsCount = nextProj;
+        }
+        if (Number.isFinite(nextClients) && nextClients >= 0 && nextClients !== Number(orig.clientsCount)) {
+          body.clientsCount = nextClients;
+        }
+        if (Object.keys(body).length > 0) {
+          pendingPayloads.push({ section: 'growth', id: draft.id, body });
+        }
+      });
+    } else if (activeTab === 'industries') {
+      industryDrafts.forEach((draft) => {
+        const orig = origIndustries.find((o) => o.id === draft.id);
+        if (!orig) return;
+        const nextShare = Number(draft.projectSharePercent);
+        if (
+          Number.isFinite(nextShare) &&
+          nextShare >= 0 &&
+          nextShare !== Number(orig.projectSharePercent)
+        ) {
+          pendingPayloads.push({
+            section: 'industries',
+            id: draft.id,
+            body: { projectSharePercent: nextShare },
+          });
+        }
+      });
+    }
+
+    if (pendingPayloads.length === 0) {
       setEditFeedback({
         type: 'error',
-        text: 'No changes detected. Modify at least one field before submitting for approval.',
+        text: 'No modified counts detected. Update at least one value before submitting for approval.',
       });
       return;
     }
 
     setSubmittingEdit(true);
-    const res = await updateAdminHomeSection(
-      'vision-mission',
-      sectionRecord.id || DEFAULT_ADMIN_VISION_MISSION.id,
-      diffPayload,
-      token
+    const results = await Promise.all(
+      pendingPayloads.map((item) => updateAdminHomeSection(item.section, item.id, item.body, token))
     );
     setSubmittingEdit(false);
 
-    if (!res.ok) {
+    const failed = results.find((r) => !r.ok);
+    if (failed) {
       setEditFeedback({
         type: 'error',
-        text: res.message || 'Could not submit Vision & Mission changes.',
+        text: failed.message || `Could not submit ${activeTab} changes.`,
       });
       return;
     }
 
     setEditFeedback({
       type: 'success',
-      text: res.message || 'vision-mission changes submitted for approval (Admin 2).',
+      text: `${results.length} ${activeTab} change request${results.length > 1 ? 's' : ''} submitted for Admin 2 approval.`,
     });
     await refreshChangesList();
   };
 
-  const handleApprove = async (changeId) => {
+  const handleApprove = async (changeId, targetModel) => {
     setActionBusyId(changeId);
     setReviewFeedback({ type: '', text: '' });
     const res = await approveAdminHomeChange(changeId, token);
@@ -206,7 +331,7 @@ export default function AdminWorkspaceOverlay({
     });
     await refreshChangesList();
     if (onApprovedRefreshHome) {
-      await onApprovedRefreshHome(res.data?.updatedRecord || null);
+      await onApprovedRefreshHome(res.data?.updatedRecord || null, targetModel || res.data?.request?.targetModel);
     }
   };
 
@@ -258,25 +383,49 @@ export default function AdminWorkspaceOverlay({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={handleJumpToVisionMission}
+              onClick={() => handleJumpToSection('vision-mission')}
               className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 inline-flex items-center gap-1.5 transition-colors"
             >
               <Eye className="w-3.5 h-3.5 text-[#38BDF8]" />
               <span>Vision &amp; Mission</span>
             </button>
 
+            <button
+              type="button"
+              onClick={() => handleJumpToSection('success-stories')}
+              className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 inline-flex items-center gap-1.5 transition-colors"
+            >
+              <BarChart3 className="w-3.5 h-3.5 text-[#38BDF8]" />
+              <span>Success Stories</span>
+            </button>
+
             {isEditor && (
-              <button
-                type="button"
-                onClick={() => {
-                  handleJumpToVisionMission();
-                  setEditorOpen(true);
-                }}
-                className="px-3 py-1.5 rounded-lg bg-[#38C6F4] hover:bg-[#56D2FA] text-[#04101E] font-semibold inline-flex items-center gap-1.5 transition-colors"
-              >
-                <Edit3 className="w-3.5 h-3.5" />
-                <span>Edit Vision &amp; Mission</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleJumpToSection('vision-mission');
+                    selectTab('vision-mission');
+                    setEditorOpen(true);
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-[#38C6F4] hover:bg-[#56D2FA] text-[#04101E] font-semibold inline-flex items-center gap-1.5 transition-colors"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                  <span>Edit Vision &amp; Mission</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleJumpToSection('success-stories');
+                    selectTab('success-stories');
+                    setEditorOpen(true);
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-[#0E2444] hover:bg-[#153563] border border-[#38BDF8]/40 text-[#38BDF8] font-semibold inline-flex items-center gap-1.5 transition-colors"
+                >
+                  <Target className="w-3.5 h-3.5" />
+                  <span>Edit Counts &amp; Charts</span>
+                </button>
+              </>
             )}
 
             <button
@@ -306,7 +455,7 @@ export default function AdminWorkspaceOverlay({
         </div>
       </div>
 
-      {/* ADMIN 1 (EDITOR) VISION & MISSION EDIT MODAL */}
+      {/* ADMIN 1 (EDITOR) HOME CONTENT & CHARTS EDIT MODAL */}
       {editorOpen && (
         <div className="fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
           <div className="w-full max-w-2xl rounded-2xl bg-[#0B1325] border border-white/[0.12] p-6 sm:p-7 shadow-2xl space-y-5 my-8">
@@ -316,10 +465,10 @@ export default function AdminWorkspaceOverlay({
                   ADMIN 1 · EDITOR
                 </span>
                 <h2 className="text-xl font-extrabold text-white mt-0.5">
-                  Edit Home Vision &amp; Mission
+                  Edit Home Content &amp; Metrics
                 </h2>
                 <p className="text-xs text-slate-400 mt-1">
-                  Submitted edits will go to Admin 2 (Approver) as a pending change request before going live.
+                  Submitted edits go to Admin 2 (Approver) as a pending change request. Approved count changes update the Growth graph &amp; Sector piechart.
                 </p>
               </div>
               <button
@@ -329,6 +478,34 @@ export default function AdminWorkspaceOverlay({
               >
                 <X className="w-5 h-5" />
               </button>
+            </div>
+
+            {/* Section Selector Tabs */}
+            <div className="flex flex-wrap gap-2 border-b border-white/[0.08] pb-3">
+              {[
+                { key: 'vision-mission', label: 'Vision & Mission', icon: Eye },
+                { key: 'success-stories', label: 'KPI Counts', icon: Target },
+                { key: 'growth', label: 'Growth Graph', icon: BarChart3 },
+                { key: 'industries', label: 'Sector Piechart', icon: PieChart },
+              ].map((t) => {
+                const Icon = t.icon;
+                const active = activeTab === t.key;
+                return (
+                  <button
+                    key={t.key}
+                    type="button"
+                    onClick={() => selectTab(t.key)}
+                    className={`px-3 py-1.5 rounded-xl text-[11px] font-semibold inline-flex items-center gap-1.5 border transition-colors ${
+                      active
+                        ? 'bg-[#38BDF8]/15 border-[#38BDF8] text-[#38BDF8]'
+                        : 'bg-white/5 border-white/10 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{t.label}</span>
+                  </button>
+                );
+              })}
             </div>
 
             {editFeedback.text && (
@@ -345,95 +522,244 @@ export default function AdminWorkspaceOverlay({
 
             {loadingSection ? (
               <div className="py-10 text-center text-xs text-slate-400">
-                Loading current Vision &amp; Mission content...
+                Loading current section data...
               </div>
             ) : (
               <form onSubmit={handleSubmitEdit} className="space-y-4">
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                    Section Headline
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={formState.headline}
-                    onChange={(e) => setFormState((p) => ({ ...p, headline: e.target.value }))}
-                    className="w-full rounded-xl bg-[#070E1E] border border-white/10 focus:border-[#38BDF8] p-3 text-xs text-white outline-none"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-2.5">
+                {activeTab === 'vision-mission' && (
+                  <>
                     <div>
                       <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                        Vision Title
+                        Section Headline
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={formState.headline}
+                        onChange={(e) => setFormState((p) => ({ ...p, headline: e.target.value }))}
+                        className="w-full rounded-xl bg-[#070E1E] border border-white/10 focus:border-[#38BDF8] p-3 text-xs text-white outline-none"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-2.5">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                            Vision Title
+                          </label>
+                          <input
+                            type="text"
+                            value={formState.visionTitle}
+                            onChange={(e) =>
+                              setFormState((p) => ({ ...p, visionTitle: e.target.value }))
+                            }
+                            className="w-full rounded-xl bg-[#070E1E] border border-white/10 focus:border-[#38BDF8] px-3 py-2 text-xs text-white outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                            Vision Text
+                          </label>
+                          <textarea
+                            rows={4}
+                            value={formState.visionText}
+                            onChange={(e) =>
+                              setFormState((p) => ({ ...p, visionText: e.target.value }))
+                            }
+                            className="w-full rounded-xl bg-[#070E1E] border border-white/10 focus:border-[#38BDF8] p-3 text-xs text-white outline-none"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="space-y-2.5">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                            Mission Title
+                          </label>
+                          <input
+                            type="text"
+                            value={formState.missionTitle}
+                            onChange={(e) =>
+                              setFormState((p) => ({ ...p, missionTitle: e.target.value }))
+                            }
+                            className="w-full rounded-xl bg-[#070E1E] border border-white/10 focus:border-[#38BDF8] px-3 py-2 text-xs text-white outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                            Mission Text
+                          </label>
+                          <textarea
+                            rows={4}
+                            value={formState.missionText}
+                            onChange={(e) =>
+                              setFormState((p) => ({ ...p, missionText: e.target.value }))
+                            }
+                            className="w-full rounded-xl bg-[#070E1E] border border-white/10 focus:border-[#38BDF8] p-3 text-xs text-white outline-none"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                        Core Values (comma-separated)
                       </label>
                       <input
                         type="text"
-                        value={formState.visionTitle}
+                        value={formState.coreValuesText}
                         onChange={(e) =>
-                          setFormState((p) => ({ ...p, visionTitle: e.target.value }))
+                          setFormState((p) => ({ ...p, coreValuesText: e.target.value }))
                         }
                         className="w-full rounded-xl bg-[#070E1E] border border-white/10 focus:border-[#38BDF8] px-3 py-2 text-xs text-white outline-none"
                       />
                     </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                        Vision Text
-                      </label>
-                      <textarea
-                        rows={4}
-                        value={formState.visionText}
-                        onChange={(e) =>
-                          setFormState((p) => ({ ...p, visionText: e.target.value }))
-                        }
-                        className="w-full rounded-xl bg-[#070E1E] border border-white/10 focus:border-[#38BDF8] p-3 text-xs text-white outline-none"
-                      />
+                  </>
+                )}
+
+                {activeTab === 'success-stories' && (
+                  <div className="space-y-3">
+                    <p className="text-[11px] text-slate-400">
+                      Updating <strong className="text-slate-200">Projects delivered</strong> or{' '}
+                      <strong className="text-slate-200">Active clients</strong> automatically syncs the latest year in the Growth graph and piechart center count upon approval.
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {kpiDrafts.map((kpi) => (
+                        <div
+                          key={kpi.id}
+                          className="rounded-xl bg-[#070E1E] border border-white/10 p-3.5 space-y-2"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-semibold text-white">{kpi.label}</span>
+                            <span className="text-[10px] font-mono text-slate-400">{kpi.key}</span>
+                          </div>
+                          <input
+                            type="number"
+                            min="0"
+                            value={kpi.value}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setKpiDrafts((prev) =>
+                                prev.map((row) => (row.id === kpi.id ? { ...row, value: val } : row))
+                              );
+                            }}
+                            className="w-full rounded-lg bg-[#0D172B] border border-white/15 focus:border-[#38BDF8] px-3 py-2 text-sm font-bold text-white outline-none"
+                          />
+                        </div>
+                      ))}
                     </div>
                   </div>
+                )}
 
-                  <div className="space-y-2.5">
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                        Mission Title
-                      </label>
-                      <input
-                        type="text"
-                        value={formState.missionTitle}
-                        onChange={(e) =>
-                          setFormState((p) => ({ ...p, missionTitle: e.target.value }))
-                        }
-                        className="w-full rounded-xl bg-[#070E1E] border border-white/10 focus:border-[#38BDF8] px-3 py-2 text-xs text-white outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                        Mission Text
-                      </label>
-                      <textarea
-                        rows={4}
-                        value={formState.missionText}
-                        onChange={(e) =>
-                          setFormState((p) => ({ ...p, missionText: e.target.value }))
-                        }
-                        className="w-full rounded-xl bg-[#070E1E] border border-white/10 focus:border-[#38BDF8] p-3 text-xs text-white outline-none"
-                      />
+                {activeTab === 'growth' && (
+                  <div className="space-y-3">
+                    <p className="text-[11px] text-slate-400">
+                      Edit yearly <strong className="text-slate-200">Projects Count</strong> and{' '}
+                      <strong className="text-slate-200">Clients Count</strong>. Updating the latest active year also syncs KPI counts upon approval.
+                    </p>
+                    <div className="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
+                      {growthDrafts.map((row) => (
+                        <div
+                          key={row.id}
+                          className="grid grid-cols-12 items-center gap-3 rounded-xl bg-[#070E1E] border border-white/10 p-3"
+                        >
+                          <div className="col-span-3 sm:col-span-2">
+                            <span className="text-sm font-mono font-bold text-[#38BDF8]">
+                              {row.year}
+                            </span>
+                          </div>
+                          <div className="col-span-4 sm:col-span-5">
+                            <label className="block text-[10px] text-slate-400 mb-1">
+                              Projects
+                            </label>
+                            <input
+                              type="number"
+                              min="0"
+                              value={row.projectsCount}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setGrowthDrafts((prev) =>
+                                  prev.map((g) =>
+                                    g.id === row.id ? { ...g, projectsCount: val } : g
+                                  )
+                                );
+                              }}
+                              className="w-full rounded-lg bg-[#0D172B] border border-white/15 focus:border-[#38BDF8] px-2.5 py-1.5 text-xs font-semibold text-white outline-none"
+                            />
+                          </div>
+                          <div className="col-span-5">
+                            <label className="block text-[10px] text-slate-400 mb-1">
+                              Clients
+                            </label>
+                            <input
+                              type="number"
+                              min="0"
+                              value={row.clientsCount}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setGrowthDrafts((prev) =>
+                                  prev.map((g) =>
+                                    g.id === row.id ? { ...g, clientsCount: val } : g
+                                  )
+                                );
+                              }}
+                              className="w-full rounded-lg bg-[#0D172B] border border-white/15 focus:border-[#FB923C] px-2.5 py-1.5 text-xs font-semibold text-white outline-none"
+                            />
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
-                </div>
+                )}
 
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                    Core Values (comma-separated)
-                  </label>
-                  <input
-                    type="text"
-                    value={formState.coreValuesText}
-                    onChange={(e) =>
-                      setFormState((p) => ({ ...p, coreValuesText: e.target.value }))
-                    }
-                    className="w-full rounded-xl bg-[#070E1E] border border-white/10 focus:border-[#38BDF8] px-3 py-2 text-xs text-white outline-none"
-                  />
-                </div>
+                {activeTab === 'industries' && (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                      <span>Adjust sector project share percentages for the Piechart:</span>
+                      <span className="font-mono font-semibold text-[#38BDF8]">
+                        Total:{' '}
+                        {industryDrafts.reduce(
+                          (acc, sec) => acc + (Number(sec.projectSharePercent) || 0),
+                          0
+                        )}
+                        %
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {industryDrafts.map((sec) => (
+                        <div
+                          key={sec.id}
+                          className="rounded-xl bg-[#070E1E] border border-white/10 p-3.5 space-y-2"
+                        >
+                          <div className="flex items-center gap-2">
+                            <span
+                              className="w-2.5 h-2.5 rounded-full shrink-0"
+                              style={{ backgroundColor: sec.chartColor || '#38BDF8' }}
+                            />
+                            <span className="text-xs font-semibold text-white">{sec.name}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="number"
+                              min="0"
+                              max="100"
+                              value={sec.projectSharePercent}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setIndustryDrafts((prev) =>
+                                  prev.map((row) =>
+                                    row.id === sec.id ? { ...row, projectSharePercent: val } : row
+                                  )
+                                );
+                              }}
+                              className="w-full rounded-lg bg-[#0D172B] border border-white/15 focus:border-[#38BDF8] px-3 py-2 text-sm font-bold text-white outline-none"
+                            />
+                            <span className="text-xs font-mono text-slate-400">%</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 <div className="flex items-center justify-end gap-3 pt-2">
                   <button
@@ -604,7 +930,7 @@ export default function AdminWorkspaceOverlay({
                               <button
                                 type="button"
                                 disabled={busy}
-                                onClick={() => handleApprove(item.id)}
+                                onClick={() => handleApprove(item.id, item.targetModel)}
                                 className="flex-1 py-2 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#04140D] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-60"
                               >
                                 <CheckCircle2 className="w-3.5 h-3.5" />
