@@ -87,13 +87,8 @@ export default function Footer({ onNavigate, onOpenQuote }) {
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigate && onNavigate('vendor-register')} className="hover:text-[#38BDF8] transition-colors">
-                  Create Account
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate && onNavigate('admin-login')} className="hover:text-[#38BDF8] transition-colors">
-                  Admin Portal
+                <button onClick={() => onNavigate && onNavigate('vendor-login')} className="hover:text-[#38BDF8] transition-colors">
+                  Partner Login
                 </button>
               </li>
               <li>

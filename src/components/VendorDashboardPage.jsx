@@ -223,7 +223,9 @@ export default function VendorDashboardPage({ vendor, onNavigate, onLogout }) {
     country: 'India',
   };
 
-  const tierKey = String(profile.partnershipTier || 'new').toLowerCase();
+  const tierKey = String(profile.partnershipTier || profile.partnership || 'new')
+    .toLowerCase()
+    .split(/\s+/)[0];
   const theme = TIER_THEMES[tierKey] || TIER_THEMES.new;
 
   const firstName = (profile.fullName || 'Partner').trim().split(/\s+/)[0];

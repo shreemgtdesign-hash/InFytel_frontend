@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { 
-  Menu, X, ChevronDown, Sun, Moon, ArrowUpRight, 
+  Menu, X, ChevronDown, Sun, Moon, ArrowUpRight, UserPlus,
   Bot, CreditCard, Cloud, ShieldCheck, Users, Server, Code, Phone, Mail
 } from 'lucide-react';
 import InfytelLogo from './InfytelLogo.jsx';
@@ -11,7 +11,9 @@ export default function Navbar({
   onOpenQuote,
   isLiveApi = false,
   isDark = true,
-  onToggleTheme 
+  onToggleTheme,
+  isAdmin = false,
+  onRegisterUser,
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [servicesDropdown, setServicesDropdown] = useState(false);
@@ -183,14 +185,25 @@ export default function Navbar({
             </span>
           </button>
 
-          {/* "Get a quote >" Button -> Redirects to Vendor Registration */}
-          <button 
-            onClick={() => handleNav('vendor-register')}
-            className="relative group overflow-hidden px-5 py-2.5 rounded-xl font-medium text-sm text-white bg-[#DB2B30] shadow-[0_4px_20px_rgba(239,68,68,0.45)] hover:shadow-[0_6px_25px_rgba(239,68,68,0.6)] active:scale-95 transition-all duration-200 flex items-center gap-1.5"
-          >
-            <span>Partnership Login</span>
-            <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </button>
+          {/* Primary Header Auth CTA: Admin Register User OR Public Partnership Login */}
+          {isAdmin ? (
+            <button
+              onClick={() => (onRegisterUser ? onRegisterUser() : handleNav('admin-register-user'))}
+              className="relative group overflow-hidden px-5 py-2.5 rounded-xl font-semibold text-sm text-[#04101E] bg-[#38C6F4] hover:bg-[#56D2FA] shadow-[0_4px_20px_rgba(56,198,244,0.38)] hover:shadow-[0_6px_25px_rgba(56,198,244,0.55)] active:scale-95 transition-all duration-200 flex items-center gap-1.5"
+            >
+              <UserPlus className="w-4 h-4" />
+              <span>Register User</span>
+              <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </button>
+          ) : (
+            <button 
+              onClick={() => handleNav('vendor-login')}
+              className="relative group overflow-hidden px-5 py-2.5 rounded-xl font-medium text-sm text-white bg-[#DB2B30] shadow-[0_4px_20px_rgba(239,68,68,0.45)] hover:shadow-[0_6px_25px_rgba(239,68,68,0.6)] active:scale-95 transition-all duration-200 flex items-center gap-1.5"
+            >
+              <span>Partnership Login</span>
+              <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </button>
+          )}
 
           {/* Mobile hamburger button */}
           <button 
@@ -241,7 +254,28 @@ export default function Navbar({
           >
             Contact Us
           </button>
-          <div className="pt-2 border-t border-white/10 flex flex-col gap-2">
+          <div className="pt-2 border-t border-white/10 flex flex-col gap-3">
+            {isAdmin ? (
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  if (onRegisterUser) onRegisterUser();
+                  else handleNav('admin-register-user');
+                }}
+                className="w-full px-4 py-2.5 rounded-xl font-semibold text-sm text-[#04101E] bg-[#38C6F4] flex items-center justify-center gap-1.5"
+              >
+                <UserPlus className="w-4 h-4" />
+                <span>Register User</span>
+              </button>
+            ) : (
+              <button
+                onClick={() => handleNav('vendor-login')}
+                className="w-full px-4 py-2.5 rounded-xl font-medium text-sm text-white bg-[#DB2B30] flex items-center justify-center gap-1.5"
+              >
+                <span>Partnership Login</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </button>
+            )}
             <a 
               href="tel:08144033103" 
               className="flex items-center gap-2 text-xs text-slate-400 hover:text-white"

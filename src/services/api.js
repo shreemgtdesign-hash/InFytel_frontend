@@ -3704,7 +3704,7 @@ export async function getVendorLocations(params = {}) {
   return { data: buildFallbackLocationCascade(params), isLive: false };
 }
 
-async function vendorRequestJson(path, method, payload, fallbackFactory) {
+async function vendorRequestJson(path, method, payload, fallbackFactory, timeoutMs = 20000) {
   try {
     const res = await fetchWithTimeout(
       `${API_BASE_URL}${path}`,
@@ -3713,7 +3713,7 @@ async function vendorRequestJson(path, method, payload, fallbackFactory) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       },
-      7000
+      timeoutMs
     );
     const json = await res.json().catch(() => ({}));
     if (res.ok && json?.success) {
@@ -3840,39 +3840,29 @@ export function changeVendorPendingEmail({ currentEmail, newEmail }) {
 }
 
 export async function commonLogin({ email, password }) {
-  const res = await vendorRequestJson('/infytel/login', 'POST', { email, password }, () => ({
-    ok: true,
-    status: 200,
-    isLive: false,
-    message: 'Login successful.',
-    data: {
-      step: 'signed_in',
-      badge: 'LOGIN SUCCESSFUL',
-      headline: "You're signed in.",
-      welcomeMessage: "Welcome. You've successfully logged in.",
-      tokenType: 'Bearer',
-      accessToken: 'offline-preview-token',
-      expiresInSeconds: 604800,
-      accountType: 'VENDOR',
-      userType: 'vendor',
-      vendor: {
-        id: 'preview-vendor-id',
-        title: 'Mr.',
-        fullName: 'Alex Morgan',
-        companyName: 'Nexora Technologies',
-        email,
-        status: 'VERIFIED',
-        partnershipTier: 'silver',
-      },
-      nextAction: {
-        label: 'Back to login',
-        url: '/infytel/login',
-      },
-    },
-  }));
+  const cleanEmail = String(email || '').trim();
+  const isAdminDomain = cleanEmail.toLowerCase().endsWith('@infytel.com');
 
-  if (!res.ok && res.status === 401 && String(email || '').trim().toLowerCase().endsWith('@infytel.com')) {
-    const adminRes = await adminLogin({ email: String(email || '').trim(), password });
+  const res = await vendorRequestJson('/infytel/login', 'POST', { email: cleanEmail, password }, () => {
+    if (isAdminDomain) {
+      return {
+        ok: false,
+        status: 503,
+        isLive: false,
+        isNetworkError: true,
+        message: 'Checking admin authentication...',
+      };
+    }
+    return {
+      ok: false,
+      status: 0,
+      isLive: false,
+      message: 'Unable to reach the login server. Please check your connection and try again.',
+    };
+  });
+
+  if (!res.ok && isAdminDomain) {
+    const adminRes = await adminLogin({ email: cleanEmail, password });
     if (adminRes?.ok && adminRes?.data?.token) {
       return {
         ok: true,
@@ -3892,6 +3882,9 @@ export async function commonLogin({ email, password }) {
           admin: adminRes.data.admin,
         },
       };
+    }
+    if (adminRes && !adminRes.ok && adminRes.message) {
+      return adminRes;
     }
   }
 
@@ -3954,7 +3947,7 @@ async function adminRequestJson(path, { method = 'GET', body, token } = {}, fall
         headers,
         ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
       },
-      7000
+      20000
     );
     const json = await res.json().catch(() => ({}));
     if (res.ok && json?.success) {
@@ -4199,4 +4192,34 @@ export function adminLogout(token) {
     isLive: false,
     message: 'Admin logout successful',
   }));
+}
+
+export function createAdminUser(payload, token) {
+  return adminRequestJson('/admin/users', { method: 'POST', body: payload, token }, () => {
+    const now = new Date().toISOString();
+    return {
+      ok: true,
+      status: 201,
+      isLive: false,
+      message: 'User created successfully',
+      data: {
+        id: `demo-user-${Date.now()}`,
+        title: payload.title,
+        fullName: payload.fullName,
+        companyName: payload.companyName,
+        email: payload.email,
+        mobileNumber: payload.mobileNumber,
+        country: payload.country,
+        state: payload.state,
+        pincode: payload.pincode,
+        city: payload.city,
+        userType: payload.userType || 'vendor',
+        partnership: payload.partnership || 'GOLD',
+        isActive: true,
+        createdById: '8efc81a6-6711-4a74-a3e7-9529aacbd685',
+        createdAt: now,
+        updatedAt: now,
+      },
+    };
+  });
 }

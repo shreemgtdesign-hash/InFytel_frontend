@@ -19,10 +19,9 @@ import ServicesPage from './components/ServicesPage.jsx';
 import ServiceDetailPage from './components/ServiceDetailPage.jsx';
 import ContactPage from './components/ContactPage.jsx';
 import CareerPage from './components/CareerPage.jsx';
-import VendorRegisterPage from './components/VendorRegisterPage.jsx';
+import AdminRegisterUserPage from './components/AdminRegisterUserPage.jsx';
 import VendorLoginPage from './components/VendorLoginPage.jsx';
 import VendorDashboardPage from './components/VendorDashboardPage.jsx';
-import AdminLoginPage from './components/AdminLoginPage.jsx';
 import AdminWorkspaceOverlay from './components/AdminWorkspaceOverlay.jsx';
 import Footer from './components/Footer.jsx';
 import ContactModal from './components/ContactModal.jsx';
@@ -46,10 +45,9 @@ const ROUTE_PATHS = {
   services: '/services',
   career: '/career',
   contact: '/contact',
-  'vendor-register': '/vendor/register',
+  'admin-register-user': '/admin/register-user',
   'vendor-login': '/infytel/login',
   'vendor-dashboard': '/vendor/dashboard',
-  'admin-login': '/admin/login',
 };
 
 function loadStoredJson(key) {
@@ -76,22 +74,25 @@ function getRouteFromLocation() {
   if (segment === '/services') return 'services';
   if (segment === '/career' || segment === '/careers') return 'career';
   if (segment === '/contact' || segment === '/contact-us') return 'contact';
-  if (segment === '/vendor/register' || segment === '/vendor-register' || segment === '/vendor') {
-    return 'vendor-register';
+  if (segment === '/admin/register-user' || segment === '/admin/users') {
+    return 'admin-register-user';
   }
   if (
+    segment === '/vendor/register' ||
+    segment === '/vendor-register' ||
+    segment === '/vendor' ||
     segment === '/infytel/login' ||
     segment === '/login' ||
     segment === '/vendor/login' ||
-    segment === '/vendor-login'
+    segment === '/vendor-login' ||
+    segment === '/admin' ||
+    segment === '/admin/login' ||
+    segment === '/admin-login'
   ) {
     return 'vendor-login';
   }
   if (segment === '/vendor/dashboard' || segment === '/vendor-dashboard') {
     return 'vendor-dashboard';
-  }
-  if (segment === '/admin' || segment === '/admin/login' || segment === '/admin-login') {
-    return 'admin-login';
   }
   return 'home';
 }
@@ -400,13 +401,8 @@ export default function App() {
       setHomeData((prev) => (prev ? { ...prev, visionMission: vmRec } : prev));
     }
 
-    // Redirect straight to homepage (initial admin workspace page)
-    if (session?.admin?.role === 'APPROVER') {
-      setAdminReviewOpen(true);
-      handleNavigate('home');
-    } else {
-      handleNavigate('home', 'vision-mission');
-    }
+    // Redirect straight to the common website homepage
+    handleNavigate('home');
   };
 
   const handleAdminLogout = () => {
@@ -421,7 +417,7 @@ export default function App() {
     setAdminChanges([]);
     setAdminEditorOpen(false);
     setAdminReviewOpen(false);
-    handleNavigate('admin-login');
+    handleNavigate('home');
   };
 
   const handleApprovedRefreshHome = async (updatedRecord) => {
@@ -448,14 +444,24 @@ export default function App() {
 
   const pendingAdminChangesCount = adminChanges.filter((c) => c.status === 'PENDING').length;
 
+  const navbarProps = {
+    currentRoute,
+    onNavigate: handleNavigate,
+    onOpenQuote: handleOpenQuote,
+    isLiveApi,
+    isDark,
+    onToggleTheme: () => setIsDark(!isDark),
+    isAdmin: Boolean(adminSession),
+    onRegisterUser: () => handleNavigate('admin-register-user'),
+  };
+
   return (
     <div className={`min-h-screen bg-[#070D1D] text-slate-100 ${isDark ? 'dark' : ''}`}>
       {/* ADMIN BAR + EDITOR MODAL + APPROVER DRAWER */}
       {adminSession &&
-        currentRoute !== 'admin-login' &&
+        currentRoute !== 'admin-register-user' &&
         currentRoute !== 'vendor-dashboard' &&
-        currentRoute !== 'vendor-login' &&
-        currentRoute !== 'vendor-register' && (
+        currentRoute !== 'vendor-login' && (
           <AdminWorkspaceOverlay
             adminSession={adminSession}
             editorOpen={adminEditorOpen}
@@ -474,14 +480,7 @@ export default function App() {
           {/* INITIAL SCREEN HERO SECTION (100% viewport coverage on desktop) */}
           <section className="relative min-h-screen lg:h-screen lg:max-h-screen flex flex-col justify-between hero-cyber-bg overflow-hidden select-none">
             {/* 1. TOP NAVBAR */}
-            <Navbar 
-              currentRoute={currentRoute}
-              onNavigate={handleNavigate}
-              onOpenQuote={handleOpenQuote}
-              isLiveApi={isLiveApi}
-              isDark={isDark}
-              onToggleTheme={() => setIsDark(!isDark)}
-            />
+            <Navbar {...navbarProps} />
 
             {/* 2. MIDDLE HERO CONTENT SPLIT */}
             <div className="flex-1 min-h-0 flex items-center px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full py-1 sm:py-2 lg:py-3 z-10">
@@ -675,14 +674,7 @@ export default function App() {
         </>
       ) : currentRoute === 'about' ? (
         <>
-          <Navbar 
-            currentRoute={currentRoute}
-            onNavigate={handleNavigate}
-            onOpenQuote={handleOpenQuote}
-            isLiveApi={isLiveApi}
-            isDark={isDark}
-            onToggleTheme={() => setIsDark(!isDark)}
-          />
+          <Navbar {...navbarProps} />
           <main>
             <AboutPage 
               data={aboutData} 
@@ -692,14 +684,7 @@ export default function App() {
         </>
       ) : currentRoute === 'services' ? (
         <>
-          <Navbar 
-            currentRoute={currentRoute}
-            onNavigate={handleNavigate}
-            onOpenQuote={handleOpenQuote}
-            isLiveApi={isLiveApi}
-            isDark={isDark}
-            onToggleTheme={() => setIsDark(!isDark)}
-          />
+          <Navbar {...navbarProps} />
           <main>
             <ServicesPage 
               data={servicesData} 
@@ -711,14 +696,7 @@ export default function App() {
         </>
       ) : currentRoute === 'service-detail' ? (
         <>
-          <Navbar 
-            currentRoute={currentRoute}
-            onNavigate={handleNavigate}
-            onOpenQuote={handleOpenQuote}
-            isLiveApi={isLiveApi}
-            isDark={isDark}
-            onToggleTheme={() => setIsDark(!isDark)}
-          />
+          <Navbar {...navbarProps} />
           <main>
             <ServiceDetailPage 
               slugOrId={selectedServiceSlug}
@@ -729,21 +707,25 @@ export default function App() {
         </>
       ) : currentRoute === 'career' ? (
         <>
-          <Navbar 
-            currentRoute={currentRoute}
-            onNavigate={handleNavigate}
-            onOpenQuote={handleOpenQuote}
-            isLiveApi={isLiveApi}
-            isDark={isDark}
-            onToggleTheme={() => setIsDark(!isDark)}
-          />
+          <Navbar {...navbarProps} />
           <main>
             <CareerPage data={careerData} />
           </main>
         </>
-      ) : currentRoute === 'vendor-register' ? (
+      ) : currentRoute === 'admin-register-user' ? (
         <main>
-          <VendorRegisterPage onNavigate={handleNavigate} />
+          {adminSession ? (
+            <AdminRegisterUserPage
+              adminSession={adminSession}
+              onNavigate={handleNavigate}
+              onAdminLogout={handleAdminLogout}
+            />
+          ) : (
+            <VendorLoginPage
+              onNavigate={handleNavigate}
+              onAdminLoginSuccess={handleAdminLoginSuccess}
+            />
+          )}
         </main>
       ) : currentRoute === 'vendor-login' ? (
         <main>
@@ -760,34 +742,19 @@ export default function App() {
             onLogout={handleVendorLogout}
           />
         </main>
-      ) : currentRoute === 'admin-login' ? (
-        <main>
-          <AdminLoginPage
-            onNavigate={handleNavigate}
-            onAdminLoginSuccess={handleAdminLoginSuccess}
-          />
-        </main>
       ) : (
         <>
-          <Navbar 
-            currentRoute={currentRoute}
-            onNavigate={handleNavigate}
-            onOpenQuote={handleOpenQuote}
-            isLiveApi={isLiveApi}
-            isDark={isDark}
-            onToggleTheme={() => setIsDark(!isDark)}
-          />
+          <Navbar {...navbarProps} />
           <main>
             <ContactPage data={contactData} />
           </main>
         </>
       )}
 
-      {/* FOOTER (omitted on standalone Vendor/Admin auth & workspace screens) */}
-      {currentRoute !== 'vendor-register' &&
+      {/* FOOTER (omitted on standalone User/Admin auth & workspace screens) */}
+      {currentRoute !== 'admin-register-user' &&
         currentRoute !== 'vendor-login' &&
-        currentRoute !== 'vendor-dashboard' &&
-        currentRoute !== 'admin-login' && (
+        currentRoute !== 'vendor-dashboard' && (
         <Footer 
           onNavigate={handleNavigate} 
           onOpenQuote={handleOpenQuote} 
@@ -797,8 +764,7 @@ export default function App() {
       {/* Persistent Back to Dashboard shortcut across content pages (hidden on auth & dashboard screens) */}
       {currentRoute !== 'vendor-dashboard' &&
         currentRoute !== 'vendor-login' &&
-        currentRoute !== 'vendor-register' &&
-        currentRoute !== 'admin-login' && (
+        currentRoute !== 'admin-register-user' && (
         <button
           type="button"
           onClick={() => handleNavigate('vendor-dashboard')}

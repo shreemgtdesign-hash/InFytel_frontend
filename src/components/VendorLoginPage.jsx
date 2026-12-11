@@ -6,6 +6,18 @@ import { commonLogin } from '../services/api.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function parseJwtClaims(token) {
+  try {
+    const parts = String(token || '').split('.');
+    if (parts.length !== 3) return null;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const json = window.atob(base64);
+    return JSON.parse(json);
+  } catch (_) {
+    return null;
+  }
+}
+
 function VendorLoginVaultVisual() {
   return (
     <div className="relative w-full max-w-[440px] sm:max-w-[480px] lg:max-w-[530px] xl:max-w-[560px] aspect-square flex items-center justify-center animate-hero-scale-in">
@@ -74,30 +86,67 @@ export default function VendorLoginPage({ onNavigate, onAdminLoginSuccess }) {
     }
 
     const payload = res.data || {};
+    const token = payload.accessToken || payload.token || payload.jwt || '';
+    const jwtClaims = parseJwtClaims(token) || {};
     const accountProfile =
-      payload.vendor || payload.admin || payload.user || payload.account || null;
+      payload.admin || payload.vendor || payload.user || payload.account || null;
     const resolvedAccountType = String(
-      payload.accountType || payload.userType || accountProfile?.role || ''
+      payload.accountType ||
+        payload.userType ||
+        payload.role ||
+        accountProfile?.accountType ||
+        accountProfile?.userType ||
+        accountProfile?.role ||
+        jwtClaims.role ||
+        jwtClaims.accountType ||
+        jwtClaims.userType ||
+        ''
     ).toUpperCase();
     const isAdminAccount =
-      resolvedAccountType === 'ADMIN' ||
-      resolvedAccountType === 'EDITOR' ||
-      resolvedAccountType === 'APPROVER' ||
-      Boolean(payload.admin);
+      Boolean(payload.admin) ||
+      Boolean(payload.isAdmin) ||
+      Boolean(jwtClaims.isAdmin) ||
+      ['ADMIN', 'EDITOR', 'APPROVER', 'ADMIN_EDITOR', 'ADMIN_APPROVER', 'SUPER_ADMIN'].includes(
+        resolvedAccountType
+      ) ||
+      (!payload.vendor && String(email || '').trim().toLowerCase().endsWith('@infytel.com'));
 
-    if (isAdminAccount && onAdminLoginSuccess && (payload.accessToken || payload.token)) {
-      onAdminLoginSuccess({
-        token: payload.accessToken || payload.token,
-        tokenType: payload.tokenType || 'Bearer',
-        expiresAt: payload.expiresAt || null,
-        admin: payload.admin || accountProfile || { email: email.trim(), role: resolvedAccountType },
-      });
+    if (isAdminAccount) {
+      if (!token) {
+        setBannerError('Admin authentication succeeded without a session token. Please try again.');
+        return;
+      }
+      if (typeof window !== 'undefined') {
+        try {
+          window.localStorage.removeItem('infytel_vendor_token');
+          window.localStorage.removeItem('infytel_vendor_user');
+          window.localStorage.removeItem('infytel_account_type');
+        } catch (_) {
+          // Ignore storage errors cleanly
+        }
+      }
+      if (onAdminLoginSuccess) {
+        onAdminLoginSuccess({
+          token,
+          tokenType: payload.tokenType || 'Bearer',
+          expiresAt: payload.expiresAt || null,
+          admin:
+            payload.admin ||
+            accountProfile || {
+              email: email.trim(),
+              role:
+                resolvedAccountType === 'EDITOR' || resolvedAccountType === 'APPROVER'
+                  ? resolvedAccountType
+                  : 'EDITOR',
+            },
+        });
+      }
       return;
     }
 
-    if (typeof window !== 'undefined' && (payload.accessToken || payload.token)) {
+    if (typeof window !== 'undefined' && token) {
       try {
-        window.localStorage.setItem('infytel_vendor_token', payload.accessToken || payload.token);
+        window.localStorage.setItem('infytel_vendor_token', token);
         if (accountProfile) {
           window.localStorage.setItem('infytel_vendor_user', JSON.stringify(accountProfile));
         }
@@ -252,18 +301,6 @@ export default function VendorLoginPage({ onNavigate, onAdminLoginSuccess }) {
                     <span>{submitting ? 'Logging in...' : 'Log in'}</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
-
-                  {/* New to Infytel? Create a vendor account */}
-                  <p className="text-xs text-slate-400 pt-1">
-                    New to Infytel?{' '}
-                    <button
-                      type="button"
-                      onClick={() => onNavigate && onNavigate('vendor-register')}
-                      className="text-[#38BDF8] hover:underline font-medium"
-                    >
-                      Create an account
-                    </button>
-                  </p>
                 </form>
               </>
             ) : (
