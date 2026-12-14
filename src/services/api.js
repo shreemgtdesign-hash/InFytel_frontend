@@ -4334,3 +4334,118 @@ export function createAdminUser(payload, token) {
     };
   });
 }
+
+/* =========================================================
+   FCM PUSH & IN-APP NOTIFICATIONS APIs
+   ========================================================= */
+async function notificationRequestJson(path, { method = 'GET', body, authToken } = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (authToken) headers.Authorization = `Bearer ${authToken}`;
+
+  try {
+    const res = await fetchWithTimeout(
+      `${API_BASE_URL}${path}`,
+      {
+        method,
+        headers,
+        ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+      },
+      12000
+    );
+    const json = await res.json().catch(() => ({}));
+    if (res.ok && json?.success !== false) {
+      return {
+        ok: true,
+        status: res.status,
+        data: json.data ?? null,
+        total: json.total ?? (Array.isArray(json.data) ? json.data.length : 0),
+        unreadCount: json.unreadCount ?? 0,
+        page: json.page ?? 1,
+        limit: json.limit ?? 20,
+        redirectUrl: json.redirectUrl ?? json.data?.redirectUrl ?? null,
+        apiUrl: json.apiUrl ?? json.data?.apiUrl ?? null,
+        changeRequest: json.changeRequest ?? null,
+        updated: json.updated ?? 0,
+        isLive: true,
+      };
+    }
+    return {
+      ok: false,
+      status: res.status,
+      code: json?.code || null,
+      message: json?.message || `Request failed (${res.status})`,
+      isLive: true,
+    };
+  } catch (err) {
+    console.info(`[Infytel Notifications API] Request fallback for ${path}:`, err.message);
+    return {
+      ok: false,
+      status: 0,
+      message: err.message,
+      isLive: false,
+    };
+  }
+}
+
+export function registerFcmToken(fcmToken, authToken) {
+  return notificationRequestJson('/notifications/register-token', {
+    method: 'POST',
+    body: { token: fcmToken },
+    authToken,
+  });
+}
+
+export function getNotifications({ page = 1, limit = 20, unreadOnly, isRead } = {}, authToken) {
+  const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+  if (unreadOnly !== undefined) params.set('unreadOnly', String(Boolean(unreadOnly)));
+  if (isRead !== undefined) params.set('isRead', String(Boolean(isRead)));
+  return notificationRequestJson(`/notifications?${params.toString()}`, {
+    method: 'GET',
+    authToken,
+  });
+}
+
+export function getNotificationById(notificationId, authToken) {
+  return notificationRequestJson(
+    `/notifications/${encodeURIComponent(notificationId)}`,
+    {
+      method: 'GET',
+      authToken,
+    }
+  );
+}
+
+export function clickNotification(notificationId, authToken) {
+  return notificationRequestJson(
+    `/notifications/${encodeURIComponent(notificationId)}/click`,
+    {
+      method: 'POST',
+      authToken,
+    }
+  );
+}
+
+export function markNotificationRead(notificationId, authToken) {
+  return notificationRequestJson(
+    `/notifications/${encodeURIComponent(notificationId)}/read`,
+    {
+      method: 'PUT',
+      authToken,
+    }
+  );
+}
+
+export function markAllNotificationsRead(authToken) {
+  return notificationRequestJson('/notifications/read-all', {
+    method: 'PUT',
+    authToken,
+  });
+}
+
+export function unregisterFcmToken(fcmToken, authToken) {
+  return notificationRequestJson('/notifications/unregister-token', {
+    method: 'POST',
+    body: fcmToken ? { token: fcmToken } : {},
+    authToken,
+  });
+}

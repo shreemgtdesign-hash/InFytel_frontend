@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
-  Bell,
   Box,
   Building2,
   Calendar,
@@ -20,6 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import InfytelLogo from './InfytelLogo.jsx';
+import NotificationBell from './NotificationBell.jsx';
 import { SERVICES_DEFAULT_DATA } from '../services/api.js';
 
 const TIER_THEMES = {
@@ -204,7 +204,12 @@ function ServiceActivityChart({ accent }) {
   );
 }
 
-export default function VendorDashboardPage({ vendor, onNavigate, onLogout }) {
+export default function VendorDashboardPage({
+  vendor,
+  onNavigate,
+  onLogout,
+  notificationProps = {},
+}) {
   const [activeNav, setActiveNav] = useState('dashboard');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -437,15 +442,10 @@ export default function VendorDashboardPage({ vendor, onNavigate, onLogout }) {
               <ArrowUpRight className="w-3 h-3" />
             </button>
 
-            <button
-              type="button"
-              onClick={() => setActiveNav('events')}
-              aria-label="Notifications"
-              className="w-8 h-8 rounded-lg border flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/5 transition-colors"
-              style={{ borderColor: theme.borderColor }}
-            >
-              <Bell className="w-3.5 h-3.5" />
-            </button>
+            <NotificationBell
+              {...notificationProps}
+              borderColor={theme.borderColor}
+            />
 
             <div className="text-right leading-tight hidden sm:block">
               <div className="text-xs font-semibold text-white">{profile.fullName}</div>

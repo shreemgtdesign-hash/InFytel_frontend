@@ -23,6 +23,8 @@ import {
   rejectAdminHomeChange,
   updateAdminHomeSection,
 } from '../services/api.js';
+import { unregisterCurrentFcmToken } from '../services/firebaseNotifications.js';
+import NotificationBell from './NotificationBell.jsx';
 
 function StatusBadge({ status }) {
   const styles = {
@@ -49,10 +51,13 @@ export default function AdminWorkspaceOverlay({
   setEditorTab,
   reviewOpen,
   setReviewOpen,
+  focusChangeId = '',
   changes,
   onChangesUpdated,
   onApprovedRefreshHome,
   onAdminLogout,
+  onShowToast,
+  notificationProps = {},
 }) {
   const admin = adminSession?.admin;
   const token = adminSession?.token;
@@ -165,6 +170,37 @@ export default function AdminWorkspaceOverlay({
     }
   }, [reviewOpen]);
 
+  useEffect(() => {
+    if (!editorOpen && !reviewOpen) return undefined;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
+    const handleEscape = (e) => {
+      if (e.key === 'Escape') {
+        if (editorOpen) setEditorOpen(false);
+        if (reviewOpen) setReviewOpen(false);
+      }
+    };
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [editorOpen, reviewOpen]);
+
+  useEffect(() => {
+    if (!focusChangeId) return;
+    const match = (changes || []).find((c) => c.id === focusChangeId);
+    if (match?.status) {
+      setActiveFilter(match.status);
+    } else {
+      setActiveFilter('ALL');
+    }
+  }, [focusChangeId, changes]);
+
   if (!adminSession || !admin) return null;
 
   const pendingList = (changes || []).filter((c) => c.status === 'PENDING');
@@ -229,11 +265,16 @@ export default function AdminWorkspaceOverlay({
         return;
       }
 
-      setEditFeedback({
-        type: 'success',
-        text: res.message || 'vision-mission changes submitted for approval (Admin 2).',
+      const submittedMsg = res.message || 'Vision & Mission changes submitted for Admin 2 approval.';
+      setEditFeedback({ type: 'success', text: submittedMsg });
+      setEditorOpen(false);
+      onShowToast?.({
+        title: 'Changes Submitted Successfully',
+        body: submittedMsg,
+        variant: 'success',
       });
       await refreshChangesList();
+      notificationProps?.onRefresh?.();
       return;
     }
 
@@ -308,11 +349,16 @@ export default function AdminWorkspaceOverlay({
       return;
     }
 
-    setEditFeedback({
-      type: 'success',
-      text: `${results.length} ${activeTab} change request${results.length > 1 ? 's' : ''} submitted for Admin 2 approval.`,
+    const submittedMsg = `${results.length} ${activeTab} change request${results.length > 1 ? 's' : ''} submitted for Admin 2 approval.`;
+    setEditFeedback({ type: 'success', text: submittedMsg });
+    setEditorOpen(false);
+    onShowToast?.({
+      title: 'Changes Submitted Successfully',
+      body: submittedMsg,
+      variant: 'success',
     });
     await refreshChangesList();
+    notificationProps?.onRefresh?.();
   };
 
   const handleApprove = async (changeId, targetModel) => {
@@ -325,11 +371,18 @@ export default function AdminWorkspaceOverlay({
       setReviewFeedback({ type: 'error', text: res.message || 'Failed to approve change request.' });
       return;
     }
+    const approvedMsg = res.message || 'Home content changes approved successfully.';
     setReviewFeedback({
       type: 'success',
-      text: res.message || 'Home content changes approved successfully.',
+      text: approvedMsg,
+    });
+    onShowToast?.({
+      title: 'Changes Approved',
+      body: approvedMsg,
+      variant: 'success',
     });
     await refreshChangesList();
+    notificationProps?.onRefresh?.();
     if (onApprovedRefreshHome) {
       await onApprovedRefreshHome(res.data?.updatedRecord || null, targetModel || res.data?.request?.targetModel);
     }
@@ -353,10 +406,17 @@ export default function AdminWorkspaceOverlay({
     setRejectTargetId('');
     setRejectionReason('');
     setReviewFeedback({ type: 'success', text: 'Change request rejected.' });
+    onShowToast?.({
+      title: 'Change Request Rejected',
+      body: reason,
+      variant: 'info',
+    });
     await refreshChangesList();
+    notificationProps?.onRefresh?.();
   };
 
   const handleLogout = async () => {
+    await unregisterCurrentFcmToken(token);
     await adminLogout(token);
     if (onAdminLogout) onAdminLogout();
   };
@@ -443,6 +503,11 @@ export default function AdminWorkspaceOverlay({
               </span>
             </button>
 
+            <NotificationBell
+              {...notificationProps}
+              buttonClassName="relative p-2 rounded-lg bg-[#0E1B33] hover:bg-white/10 border border-white/15 text-slate-200 inline-flex items-center justify-center transition-colors"
+            />
+
             <button
               type="button"
               onClick={handleLogout}
@@ -457,8 +522,14 @@ export default function AdminWorkspaceOverlay({
 
       {/* ADMIN 1 (EDITOR) HOME CONTENT & CHARTS EDIT MODAL */}
       {editorOpen && (
-        <div className="fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="w-full max-w-2xl rounded-2xl bg-[#0B1325] border border-white/[0.12] p-6 sm:p-7 shadow-2xl space-y-5 my-8">
+        <div
+          onClick={() => setEditorOpen(false)}
+          className="fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl bg-[#0B1325] border border-white/[0.12] p-6 sm:p-7 shadow-2xl space-y-5"
+          >
             <div className="flex items-start justify-between gap-4">
               <div>
                 <span className="text-[10.5px] font-mono uppercase tracking-[0.2em] text-[#38BDF8]">
@@ -785,8 +856,14 @@ export default function AdminWorkspaceOverlay({
 
       {/* ADMIN 2 (APPROVER) & CHANGE REQUESTS REVIEW DRAWER */}
       {reviewOpen && (
-        <div className="fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex justify-end">
-          <div className="w-full max-w-xl h-full bg-[#081020] border-l border-white/[0.1] p-5 sm:p-6 overflow-y-auto flex flex-col gap-5 shadow-2xl">
+        <div
+          onClick={() => setReviewOpen(false)}
+          className="fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex justify-end"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xl h-full bg-[#081020] border-l border-white/[0.1] p-5 sm:p-6 overflow-y-auto overscroll-contain flex flex-col gap-5 shadow-2xl"
+          >
             <div className="flex items-start justify-between gap-4">
               <div>
                 <span className="text-[10.5px] font-mono uppercase tracking-[0.2em] text-[#38BDF8]">
@@ -860,10 +937,15 @@ export default function AdminWorkspaceOverlay({
                   const changedKeys = Object.keys(item.newValues || {});
                   const busy = actionBusyId === item.id;
                   const isRejectingThis = rejectTargetId === item.id;
+                  const isFocused = Boolean(focusChangeId && item.id === focusChangeId);
                   return (
                     <div
                       key={item.id}
-                      className="rounded-xl bg-[#0D172B] border border-white/[0.1] p-4 space-y-3"
+                      className={`rounded-xl bg-[#0D172B] border p-4 space-y-3 transition-all ${
+                        isFocused
+                          ? 'border-[#38BDF8] ring-2 ring-[#38BDF8]/40 shadow-[0_0_24px_rgba(56,189,248,0.2)]'
+                          : 'border-white/[0.1]'
+                      }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">

@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
-  ArrowLeft, ArrowRight, ShieldCheck, CreditCard, Bot, Sparkles, Layers 
+  ArrowLeft, ArrowRight, BellRing, CheckCircle2, ShieldCheck, CreditCard, Bot, Sparkles, Layers, X, AlertCircle
 } from 'lucide-react';
 
 import Navbar from './components/Navbar.jsx';
@@ -35,9 +35,20 @@ import {
   getServicesData,
   getAdminProfile,
   getAdminHomeChanges,
+  getAdminHomeChangeById,
   getAdminHomeSection,
+  getNotifications,
+  clickNotification,
+  markNotificationRead,
+  markAllNotificationsRead,
   HOME_DEFAULT_DATA,
 } from './services/api.js';
+import {
+  getNotificationPermissionState,
+  requestAndRegisterFcmToken,
+  subscribeForegroundMessages,
+  unregisterCurrentFcmToken,
+} from './services/firebaseNotifications.js';
 
 const ROUTE_PATHS = {
   home: '/',
@@ -67,8 +78,25 @@ function getNormalizedSegment() {
   return path === '/' && hash ? `/${hash}` : path;
 }
 
+function getAdminChangeIdFromLocation() {
+  const segment = getNormalizedSegment();
+  if (segment === '/admin/home/changes') {
+    return { isChangesUrl: true, changeId: '' };
+  }
+  if (segment.startsWith('/admin/home/changes/') && segment.length > '/admin/home/changes/'.length) {
+    return {
+      isChangesUrl: true,
+      changeId: decodeURIComponent(segment.slice('/admin/home/changes/'.length)),
+    };
+  }
+  return { isChangesUrl: false, changeId: '' };
+}
+
 function getRouteFromLocation() {
   const segment = getNormalizedSegment();
+  if (segment === '/admin/home/changes' || segment.startsWith('/admin/home/changes/')) {
+    return 'home';
+  }
   if (segment === '/about') return 'about';
   if (segment.startsWith('/services/') && segment.length > '/services/'.length) return 'service-detail';
   if (segment === '/services') return 'services';
@@ -113,11 +141,23 @@ export default function App() {
   const [servicesData, setServicesData] = useState(null);
   const [servicesPractice, setServicesPractice] = useState('all');
   const [vendorUser, setVendorUser] = useState(() => loadStoredJson('infytel_vendor_user'));
+  const [vendorToken, setVendorToken] = useState(() =>
+    typeof window !== 'undefined' ? window.localStorage.getItem('infytel_vendor_token') || '' : ''
+  );
   const [adminSession, setAdminSession] = useState(() => loadStoredJson('infytel_admin_session'));
+  const [notifications, setNotifications] = useState([]);
+  const [unreadNotificationsCount, setUnreadNotificationsCount] = useState(0);
+  const [loadingNotifications, setLoadingNotifications] = useState(false);
+  const [pushPermission, setPushPermission] = useState(getNotificationPermissionState);
+  const [foregroundToast, setForegroundToast] = useState(null);
+  const toastTimerRef = useRef(null);
   const [adminChanges, setAdminChanges] = useState([]);
   const [adminEditorOpen, setAdminEditorOpen] = useState(false);
   const [adminEditorTab, setAdminEditorTab] = useState('vision-mission');
-  const [adminReviewOpen, setAdminReviewOpen] = useState(false);
+  const [adminReviewOpen, setAdminReviewOpen] = useState(
+    () => Boolean(getAdminChangeIdFromLocation().isChangesUrl && loadStoredJson('infytel_admin_session'))
+  );
+  const [focusChangeId, setFocusChangeId] = useState(() => getAdminChangeIdFromLocation().changeId);
   const [contactData, setContactData] = useState(null);
   const [careerData, setCareerData] = useState(null);
   const [isLiveApi, setIsLiveApi] = useState(false);
@@ -320,6 +360,10 @@ export default function App() {
       setServicesPractice(param || 'all');
     } else if (nextRoute === 'vendor-dashboard' && param && typeof param === 'object') {
       setVendorUser(param);
+      if (typeof window !== 'undefined') {
+        const tok = window.localStorage.getItem('infytel_vendor_token') || '';
+        if (tok) setVendorToken(tok);
+      }
     }
 
     setCurrentRoute(nextRoute);
@@ -356,6 +400,19 @@ export default function App() {
       if (changesRes.ok && Array.isArray(changesRes.data)) {
         setAdminChanges(changesRes.data);
       }
+      if (focusChangeId) {
+        const hasMatch =
+          Array.isArray(changesRes.data) && changesRes.data.some((c) => c.id === focusChangeId);
+        if (!hasMatch) {
+          const singleRes = await getAdminHomeChangeById(focusChangeId, adminSession.token);
+          if (!cancelled && singleRes.ok && singleRes.data) {
+            setAdminChanges((prev) =>
+              prev.some((c) => c.id === singleRes.data.id) ? prev : [singleRes.data, ...prev]
+            );
+          }
+        }
+        if (!cancelled) setAdminReviewOpen(true);
+      }
       const vmRec = Array.isArray(vmRes.data) ? vmRes.data[0] : vmRes.data;
       if (vmRes.ok && vmRec) {
         setHomeData((prev) => (prev ? { ...prev, visionMission: vmRec } : prev));
@@ -367,7 +424,202 @@ export default function App() {
     };
   }, [adminSession?.token]);
 
-  const handleVendorLogout = () => {
+  const activeAuthToken = adminSession?.token || vendorToken || '';
+
+  const refreshNotifications = async (tokenOverride = activeAuthToken) => {
+    if (!tokenOverride) return;
+    setLoadingNotifications(true);
+    const res = await getNotifications({ page: 1, limit: 20 }, tokenOverride);
+    setLoadingNotifications(false);
+    if (res.ok && Array.isArray(res.data)) {
+      setNotifications(res.data);
+      const fallbackUnread = res.data.filter((n) => !n.isRead).length;
+      setUnreadNotificationsCount(
+        typeof res.unreadCount === 'number' ? res.unreadCount : fallbackUnread
+      );
+    }
+  };
+
+  const handleEnablePushNotifications = async () => {
+    if (!activeAuthToken) return;
+    await requestAndRegisterFcmToken(activeAuthToken, {
+      requestPermissionIfDefault: true,
+      forceRefresh: true,
+    });
+    setPushPermission(getNotificationPermissionState());
+  };
+
+  const handleMarkNotificationRead = async (notificationId) => {
+    if (!activeAuthToken || !notificationId) return;
+    let decremented = false;
+    setNotifications((prev) =>
+      prev.map((n) => {
+        if (n.id === notificationId && !n.isRead) {
+          decremented = true;
+          return { ...n, isRead: true };
+        }
+        return n;
+      })
+    );
+    if (decremented) {
+      setUnreadNotificationsCount((c) => Math.max(0, c - 1));
+    }
+    const res = await markNotificationRead(notificationId, activeAuthToken);
+    if (!res.ok) {
+      refreshNotifications(activeAuthToken);
+    }
+  };
+
+  const handleMarkAllNotificationsRead = async () => {
+    if (!activeAuthToken) return;
+    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    setUnreadNotificationsCount(0);
+    const res = await markAllNotificationsRead(activeAuthToken);
+    if (!res.ok) {
+      refreshNotifications(activeAuthToken);
+    }
+  };
+
+  const openChangeTargetFromNotification = async ({ changeRequest = null, redirectUrl = '', requestId = '' }) => {
+    let targetId = changeRequest?.id || requestId || '';
+    if (!targetId && redirectUrl && redirectUrl.includes('/admin/home/changes/')) {
+      targetId = decodeURIComponent(redirectUrl.split('/admin/home/changes/')[1].split('?')[0]);
+    }
+
+    if (changeRequest?.id) {
+      setAdminChanges((prev) => {
+        const exists = prev.some((c) => c.id === changeRequest.id);
+        return exists
+          ? prev.map((c) => (c.id === changeRequest.id ? changeRequest : c))
+          : [changeRequest, ...prev];
+      });
+    } else if (targetId && adminSession?.token) {
+      const singleRes = await getAdminHomeChangeById(targetId, adminSession.token);
+      if (singleRes.ok && singleRes.data) {
+        setAdminChanges((prev) =>
+          prev.some((c) => c.id === singleRes.data.id) ? prev : [singleRes.data, ...prev]
+        );
+      }
+    }
+
+    if (adminSession?.token && (changeRequest || targetId || (redirectUrl || '').includes('/admin/home/changes'))) {
+      setFocusChangeId(targetId);
+      if (currentRoute !== 'home') {
+        handleNavigate('home');
+      }
+      setAdminReviewOpen(true);
+      return true;
+    }
+    return false;
+  };
+
+  const handleClickNotification = async (notification) => {
+    if (!activeAuthToken || !notification?.id) return;
+
+    if (!notification.isRead) {
+      setNotifications((prev) =>
+        prev.map((n) => (n.id === notification.id ? { ...n, isRead: true } : n))
+      );
+      setUnreadNotificationsCount((c) => Math.max(0, c - 1));
+    }
+
+    const res = await clickNotification(notification.id, activeAuthToken);
+    const redirectUrl =
+      res.redirectUrl || notification.redirectUrl || notification.data?.redirectUrl || '';
+    const changeRequest = res.changeRequest || null;
+    const requestId = notification.data?.requestId || '';
+
+    const openedAdminReview = await openChangeTargetFromNotification({
+      changeRequest,
+      redirectUrl,
+      requestId,
+    });
+    if (openedAdminReview) return;
+
+    if (redirectUrl && typeof redirectUrl === 'string' && redirectUrl.startsWith('/')) {
+      if (redirectUrl.startsWith('/services/')) {
+        handleNavigate('service-detail', null, redirectUrl.slice('/services/'.length));
+      } else if (redirectUrl === '/services') {
+        handleNavigate('services');
+      } else if (redirectUrl === '/about') {
+        handleNavigate('about');
+      } else if (redirectUrl === '/vendor/dashboard') {
+        handleNavigate('vendor-dashboard');
+      }
+    }
+  };
+
+  const showTopPopup = ({ title, body = '', variant = 'info', data = {}, duration = 5500 }) => {
+    if (!title && !body) return;
+    setForegroundToast({
+      id: Date.now(),
+      title: title || 'Notification',
+      body,
+      variant,
+      data,
+    });
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setForegroundToast(null), duration);
+  };
+
+  // Sync FCM token registration, foreground push messages & in-app notifications list when signed in
+  useEffect(() => {
+    if (!activeAuthToken) {
+      setNotifications([]);
+      setUnreadNotificationsCount(0);
+      return undefined;
+    }
+
+    let cancelled = false;
+    let unsubscribeForeground = () => {};
+
+    async function initNotifications() {
+      await requestAndRegisterFcmToken(activeAuthToken, { requestPermissionIfDefault: true });
+      if (!cancelled) {
+        setPushPermission(getNotificationPermissionState());
+        refreshNotifications(activeAuthToken);
+      }
+
+      unsubscribeForeground = await subscribeForegroundMessages((payload) => {
+        if (cancelled) return;
+        const title = payload?.notification?.title || payload?.data?.title || 'New Notification';
+        const body = payload?.notification?.body || payload?.data?.body || '';
+        showTopPopup({
+          title,
+          body,
+          variant: 'info',
+          data: payload?.data || {},
+          duration: 6500,
+        });
+        refreshNotifications(activeAuthToken);
+        if (adminSession?.token && payload?.data?.requestId) {
+          getAdminHomeChanges(adminSession.token).then((cRes) => {
+            if (!cancelled && cRes.ok && Array.isArray(cRes.data)) {
+              setAdminChanges(cRes.data);
+            }
+          });
+        }
+      });
+    }
+
+    initNotifications();
+    const pollId = setInterval(() => {
+      refreshNotifications(activeAuthToken);
+    }, 30000);
+
+    return () => {
+      cancelled = true;
+      clearInterval(pollId);
+      if (typeof unsubscribeForeground === 'function') unsubscribeForeground();
+    };
+  }, [activeAuthToken]);
+
+  const handleVendorLogout = async () => {
+    const tokenToUnregister =
+      vendorToken ||
+      (typeof window !== 'undefined' ? window.localStorage.getItem('infytel_vendor_token') || '' : '');
+    await unregisterCurrentFcmToken(tokenToUnregister);
+
     if (typeof window !== 'undefined') {
       try {
         window.localStorage.removeItem('infytel_vendor_token');
@@ -377,7 +629,10 @@ export default function App() {
         // Ignore storage errors cleanly
       }
     }
+    setVendorToken('');
     setVendorUser(null);
+    setNotifications([]);
+    setUnreadNotificationsCount(0);
     handleNavigate('vendor-login');
   };
 
@@ -446,6 +701,18 @@ export default function App() {
 
   const pendingAdminChangesCount = adminChanges.filter((c) => c.status === 'PENDING').length;
 
+  const sharedNotificationProps = {
+    notifications,
+    unreadCount: unreadNotificationsCount,
+    loading: loadingNotifications,
+    pushPermission,
+    onEnablePush: handleEnablePushNotifications,
+    onRefresh: () => refreshNotifications(activeAuthToken),
+    onMarkAsRead: handleMarkNotificationRead,
+    onMarkAllAsRead: handleMarkAllNotificationsRead,
+    onClickNotification: handleClickNotification,
+  };
+
   const navbarProps = {
     currentRoute,
     onNavigate: handleNavigate,
@@ -472,10 +739,13 @@ export default function App() {
             setEditorTab={setAdminEditorTab}
             reviewOpen={adminReviewOpen}
             setReviewOpen={setAdminReviewOpen}
+            focusChangeId={focusChangeId}
             changes={adminChanges}
             onChangesUpdated={setAdminChanges}
             onApprovedRefreshHome={handleApprovedRefreshHome}
             onAdminLogout={handleAdminLogout}
+            onShowToast={showTopPopup}
+            notificationProps={sharedNotificationProps}
           />
         )}
       
@@ -756,6 +1026,7 @@ export default function App() {
             vendor={vendorUser}
             onNavigate={handleNavigate}
             onLogout={handleVendorLogout}
+            notificationProps={sharedNotificationProps}
           />
         </main>
       ) : (
@@ -791,6 +1062,69 @@ export default function App() {
           <ArrowLeft className="w-3.5 h-3.5 text-[#38BDF8] transition-transform group-hover:-translate-x-0.5" />
           <span>Back to Dashboard</span>
         </button>
+      )}
+
+      {/* TOP-CENTER PUSH & STATUS POPUP */}
+      {foregroundToast && (
+        <div
+          onClick={() => {
+            const toastData = foregroundToast.data || {};
+            setForegroundToast(null);
+            if (toastData.requestId || toastData.redirectUrl) {
+              openChangeTargetFromNotification({
+                redirectUrl: toastData.redirectUrl || '',
+                requestId: toastData.requestId || '',
+              });
+            }
+          }}
+          className={`fixed top-4 left-1/2 -translate-x-1/2 z-[10000] w-[min(25rem,calc(100vw-2rem))] rounded-2xl p-4 shadow-[0_24px_60px_rgba(0,0,0,0.85)] flex items-start gap-3 animate-hero-fade-down border ${
+            foregroundToast.variant === 'success'
+              ? 'bg-[#09221F] border-emerald-400/55'
+              : foregroundToast.variant === 'error'
+                ? 'bg-[#260D17] border-rose-400/55'
+                : 'bg-[#0A152B] border-[#38BDF8]/55'
+          } ${
+            foregroundToast.data?.requestId || foregroundToast.data?.redirectUrl
+              ? 'cursor-pointer hover:brightness-110'
+              : ''
+          }`}
+        >
+          <div
+            className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 ${
+              foregroundToast.variant === 'success'
+                ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-300'
+                : foregroundToast.variant === 'error'
+                  ? 'bg-rose-500/20 border-rose-400/40 text-rose-300'
+                  : 'bg-[#0C4A6E] border-[#38BDF8]/45 text-[#38BDF8]'
+            }`}
+          >
+            {foregroundToast.variant === 'success' ? (
+              <CheckCircle2 className="w-4 h-4" />
+            ) : foregroundToast.variant === 'error' ? (
+              <AlertCircle className="w-4 h-4" />
+            ) : (
+              <BellRing className="w-4 h-4" />
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-bold text-white truncate">{foregroundToast.title}</p>
+            {foregroundToast.body && (
+              <p className="text-[11px] text-slate-200 mt-0.5 leading-snug">
+                {foregroundToast.body}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setForegroundToast(null);
+            }}
+            className="text-slate-300 hover:text-white transition-colors shrink-0"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
       )}
 
       {/* CONTACT / GET A QUOTE MODAL */}
