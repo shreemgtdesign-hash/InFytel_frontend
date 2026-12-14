@@ -4449,3 +4449,172 @@ export function unregisterFcmToken(fcmToken, authToken) {
     authToken,
   });
 }
+
+/* =========================================================
+   MEDIA LIBRARY APIs (Upload, List & Delete Images)
+   ========================================================= */
+export async function getMediaLibrary(
+  { page = 1, limit = 24, folder = 'all', scope = 'all' } = {},
+  authToken
+) {
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+    folder: String(folder || 'all'),
+    scope: String(scope || 'all'),
+  });
+  const headers = {};
+  if (authToken) headers.Authorization = `Bearer ${authToken}`;
+
+  try {
+    const res = await fetchWithTimeout(
+      `${API_BASE_URL}/media?${params.toString()}`,
+      { method: 'GET', headers },
+      15000
+    );
+    const json = await res.json().catch(() => ({}));
+    if (res.ok && json?.success !== false) {
+      return {
+        ok: true,
+        status: res.status,
+        data: Array.isArray(json.data) ? json.data : [],
+        pagination: json.pagination || {
+          total: Array.isArray(json.data) ? json.data.length : 0,
+          returned: Array.isArray(json.data) ? json.data.length : 0,
+          page,
+          limit,
+          totalPages: 1,
+        },
+        isLive: true,
+      };
+    }
+    return {
+      ok: false,
+      status: res.status,
+      message: json?.message || `Failed to load media (${res.status})`,
+      data: [],
+      isLive: true,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      status: 0,
+      message: err.message || 'Unable to reach media library.',
+      data: [],
+      isLive: false,
+    };
+  }
+}
+
+export async function uploadMediaFile(
+  fileOrFiles,
+  { title = '', altText = '', folder = 'general' } = {},
+  authToken
+) {
+  const filesList = Array.isArray(fileOrFiles) ? fileOrFiles : [fileOrFiles].filter(Boolean);
+  if (filesList.length === 0) {
+    return { ok: false, status: 400, message: 'Please select an image file to upload.' };
+  }
+
+  const sendUpload = async (fieldName) => {
+    const formData = new FormData();
+    filesList.forEach((f) => formData.append(fieldName, f));
+    if (title && title.trim()) formData.append('title', title.trim());
+    if (altText && altText.trim()) formData.append('altText', altText.trim());
+    if (folder && folder.trim()) formData.append('folder', folder.trim());
+
+    const headers = {};
+    if (authToken) headers.Authorization = `Bearer ${authToken}`;
+
+    const res = await fetchWithTimeout(
+      `${API_BASE_URL}/media/upload`,
+      {
+        method: 'POST',
+        headers,
+        body: formData,
+      },
+      30000
+    );
+    const json = await res.json().catch(() => ({}));
+    return { res, json };
+  };
+
+  try {
+    const primaryField = filesList.length > 1 ? 'files' : 'file';
+    let { res, json } = await sendUpload(primaryField);
+
+    if (
+      !res.ok &&
+      res.status === 400 &&
+      String(json?.message || '').toLowerCase().includes('field')
+    ) {
+      const fallbackField = primaryField === 'file' ? 'files' : 'file';
+      ({ res, json } = await sendUpload(fallbackField));
+    }
+
+    if (res.ok && json?.success !== false) {
+      return {
+        ok: true,
+        status: res.status,
+        message: json.message || 'Image uploaded to media library successfully',
+        count: json.count ?? 1,
+        data: json.data ?? null,
+        items: Array.isArray(json.items)
+          ? json.items
+          : json.data
+            ? [json.data]
+            : [],
+        isLive: true,
+      };
+    }
+
+    return {
+      ok: false,
+      status: res.status,
+      message: json?.message || `Upload failed (${res.status})`,
+      isLive: true,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      status: 0,
+      message: err.message || 'Unable to upload image. Please try again.',
+      isLive: false,
+    };
+  }
+}
+
+export async function deleteMediaItem(mediaId, authToken) {
+  const headers = {};
+  if (authToken) headers.Authorization = `Bearer ${authToken}`;
+
+  try {
+    const res = await fetchWithTimeout(
+      `${API_BASE_URL}/media/${encodeURIComponent(mediaId)}`,
+      { method: 'DELETE', headers },
+      15000
+    );
+    const json = await res.json().catch(() => ({}));
+    if (res.ok && json?.success !== false) {
+      return {
+        ok: true,
+        status: res.status,
+        message: json.message || 'Media item deleted.',
+        isLive: true,
+      };
+    }
+    return {
+      ok: false,
+      status: res.status,
+      message: json?.message || `Failed to delete media (${res.status})`,
+      isLive: true,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      status: 0,
+      message: err.message || 'Unable to delete media item.',
+      isLive: false,
+    };
+  }
+}

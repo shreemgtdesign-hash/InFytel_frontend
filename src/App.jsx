@@ -367,7 +367,7 @@ export default function App() {
     }
 
     setCurrentRoute(nextRoute);
-    window.scrollTo({ top: 0, behavior: sectionId ? 'auto' : 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
 
     if (sectionId) {
       setTimeout(() => {
@@ -614,11 +614,10 @@ export default function App() {
     };
   }, [activeAuthToken]);
 
-  const handleVendorLogout = async () => {
+  const handleVendorLogout = () => {
     const tokenToUnregister =
       vendorToken ||
       (typeof window !== 'undefined' ? window.localStorage.getItem('infytel_vendor_token') || '' : '');
-    await unregisterCurrentFcmToken(tokenToUnregister);
 
     if (typeof window !== 'undefined') {
       try {
@@ -634,9 +633,13 @@ export default function App() {
     setNotifications([]);
     setUnreadNotificationsCount(0);
     handleNavigate('vendor-login');
+
+    if (tokenToUnregister) {
+      unregisterCurrentFcmToken(tokenToUnregister).catch(() => {});
+    }
   };
 
-  const handleAdminLoginSuccess = async (session) => {
+  const handleAdminLoginSuccess = (session) => {
     if (typeof window !== 'undefined') {
       try {
         window.localStorage.setItem('infytel_admin_session', JSON.stringify(session));
@@ -645,19 +648,15 @@ export default function App() {
       }
     }
     setAdminSession(session);
-    const [changesRes, vmRes] = await Promise.all([
-      getAdminHomeChanges(session.token),
-      getAdminHomeSection('vision-mission', session.token),
-    ]);
-    if (changesRes.ok && Array.isArray(changesRes.data)) {
-      setAdminChanges(changesRes.data);
-    }
-    const vmRec = Array.isArray(vmRes.data) ? vmRes.data[0] : vmRes.data;
-    if (vmRes.ok && vmRec) {
-      setHomeData((prev) => (prev ? { ...prev, visionMission: vmRec } : prev));
-    }
-
-    // Redirect straight to the common website homepage
+    const adminEmail = session?.admin?.email || 'Admin';
+    const adminRole = session?.admin?.role || 'ADMIN';
+    showTopPopup({
+      title: "You're Logged In",
+      body: `Welcome back, ${adminEmail}. You've logged into Infytel as ${adminRole}.`,
+      variant: 'success',
+      duration: 4500,
+    });
+    // Navigate immediately to the common website homepage while syncAdminSession loads CMS data in background
     handleNavigate('home');
   };
 
@@ -1010,6 +1009,7 @@ export default function App() {
             <VendorLoginPage
               onNavigate={handleNavigate}
               onAdminLoginSuccess={handleAdminLoginSuccess}
+              onShowToast={showTopPopup}
             />
           )}
         </main>
@@ -1018,14 +1018,17 @@ export default function App() {
           <VendorLoginPage
             onNavigate={handleNavigate}
             onAdminLoginSuccess={handleAdminLoginSuccess}
+            onShowToast={showTopPopup}
           />
         </main>
       ) : currentRoute === 'vendor-dashboard' ? (
         <main>
           <VendorDashboardPage
             vendor={vendorUser}
+            authToken={vendorToken}
             onNavigate={handleNavigate}
             onLogout={handleVendorLogout}
+            onShowToast={showTopPopup}
             notificationProps={sharedNotificationProps}
           />
         </main>

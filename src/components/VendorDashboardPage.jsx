@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import InfytelLogo from './InfytelLogo.jsx';
 import NotificationBell from './NotificationBell.jsx';
+import MediaLibraryPanel from './MediaLibraryPanel.jsx';
 import { SERVICES_DEFAULT_DATA } from '../services/api.js';
 
 const TIER_THEMES = {
@@ -28,17 +29,17 @@ const TIER_THEMES = {
     bannerLabel: 'Platinum partnership',
     partnerBadge: 'Platinum partner',
     caption: 'Highest contribution; strategic and highly valued',
-    bannerGradient: 'linear-gradient(110deg, #1C1C2A 0%, #282741 52%, #373659 100%)',
-    pageBg: '#0C0C14',
-    sidebarBg: '#11111D',
-    cardBg: '#151524',
-    cardElevated: '#1D1D31',
-    borderColor: 'rgba(165, 180, 252, 0.22)',
-    activeNavBg: 'rgba(165, 180, 252, 0.14)',
-    accent: '#C7D2FE',
-    accentMuted: '#A5B4FC',
-    accentDarkText: '#0F1021',
-    gemColors: { topLight: '#E0E7FF', topDark: '#818CF8', botLight: '#C7D2FE', botDark: '#4F46E5', stroke: '#FFFFFF' },
+    bannerGradient: 'linear-gradient(110deg, #271320 0%, #3E1C33 52%, #592649 100%)',
+    pageBg: '#11080E',
+    sidebarBg: '#170B13',
+    cardBg: '#1D0F18',
+    cardElevated: '#271421',
+    borderColor: 'rgba(244, 114, 182, 0.24)',
+    activeNavBg: 'rgba(244, 114, 182, 0.14)',
+    accent: '#F9A8D4',
+    accentMuted: '#F472B6',
+    accentDarkText: '#1F0917',
+    gemColors: { topLight: '#FCE7F3', topDark: '#EC4899', botLight: '#F9A8D4', botDark: '#BE185D', stroke: '#FFF1F7' },
   },
   gold: {
     key: 'gold',
@@ -206,8 +207,10 @@ function ServiceActivityChart({ accent }) {
 
 export default function VendorDashboardPage({
   vendor,
+  authToken = '',
   onNavigate,
   onLogout,
+  onShowToast,
   notificationProps = {},
 }) {
   const [activeNav, setActiveNav] = useState('dashboard');
@@ -872,7 +875,15 @@ export default function VendorDashboardPage({
             </div>
           )}
 
-          {['events', 'support', 'media', 'partnership', 'settings'].includes(activeNav) && (
+          {activeNav === 'media' && (
+            <MediaLibraryPanel
+              authToken={authToken}
+              theme={theme}
+              onShowToast={onShowToast}
+            />
+          )}
+
+          {['events', 'support', 'partnership', 'settings'].includes(activeNav) && (
             <div className="rounded-xl border p-6 space-y-4" style={{ backgroundColor: theme.cardBg, borderColor: theme.borderColor }}>
               <h2 className="text-lg font-bold text-white">{activeNavLabel}</h2>
               {activeNav === 'events' ? (

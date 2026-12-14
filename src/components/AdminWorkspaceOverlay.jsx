@@ -6,6 +6,7 @@ import {
   Clock,
   Edit3,
   Eye,
+  Image as ImageIcon,
   LogOut,
   PieChart,
   RefreshCw,
@@ -25,6 +26,7 @@ import {
 } from '../services/api.js';
 import { unregisterCurrentFcmToken } from '../services/firebaseNotifications.js';
 import NotificationBell from './NotificationBell.jsx';
+import MediaLibraryPanel from './MediaLibraryPanel.jsx';
 
 function StatusBadge({ status }) {
   const styles = {
@@ -102,6 +104,7 @@ export default function AdminWorkspaceOverlay({
   const [rejectTargetId, setRejectTargetId] = useState('');
   const [rejectionReason, setRejectionReason] = useState('');
   const [reviewFeedback, setReviewFeedback] = useState({ type: '', text: '' });
+  const [mediaOpen, setMediaOpen] = useState(false);
 
   const loadSectionData = async () => {
     if (!token) return;
@@ -171,7 +174,7 @@ export default function AdminWorkspaceOverlay({
   }, [reviewOpen]);
 
   useEffect(() => {
-    if (!editorOpen && !reviewOpen) return undefined;
+    if (!editorOpen && !reviewOpen && !mediaOpen) return undefined;
     const prevBodyOverflow = document.body.style.overflow;
     const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -181,6 +184,7 @@ export default function AdminWorkspaceOverlay({
       if (e.key === 'Escape') {
         if (editorOpen) setEditorOpen(false);
         if (reviewOpen) setReviewOpen(false);
+        if (mediaOpen) setMediaOpen(false);
       }
     };
     document.addEventListener('keydown', handleEscape);
@@ -189,7 +193,7 @@ export default function AdminWorkspaceOverlay({
       document.documentElement.style.overflow = prevHtmlOverflow;
       document.removeEventListener('keydown', handleEscape);
     };
-  }, [editorOpen, reviewOpen]);
+  }, [editorOpen, reviewOpen, mediaOpen]);
 
   useEffect(() => {
     if (!focusChangeId) return;
@@ -415,10 +419,14 @@ export default function AdminWorkspaceOverlay({
     notificationProps?.onRefresh?.();
   };
 
-  const handleLogout = async () => {
-    await unregisterCurrentFcmToken(token);
-    await adminLogout(token);
+  const handleLogout = () => {
+    const activeToken = token;
     if (onAdminLogout) onAdminLogout();
+    if (activeToken) {
+      unregisterCurrentFcmToken(activeToken)
+        .catch(() => {})
+        .finally(() => adminLogout(activeToken).catch(() => {}));
+    }
   };
 
   return (
@@ -487,6 +495,15 @@ export default function AdminWorkspaceOverlay({
                 </button>
               </>
             )}
+
+            <button
+              type="button"
+              onClick={() => setMediaOpen(true)}
+              className="px-3 py-1.5 rounded-lg bg-[#0E1B33] hover:bg-white/10 border border-white/15 text-slate-200 font-semibold inline-flex items-center gap-1.5 transition-colors"
+            >
+              <ImageIcon className="w-3.5 h-3.5 text-[#38BDF8]" />
+              <span>Media Library</span>
+            </button>
 
             <button
               type="button"
@@ -1069,6 +1086,37 @@ export default function AdminWorkspaceOverlay({
                 })
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ADMIN MEDIA LIBRARY MODAL */}
+      {mediaOpen && (
+        <div
+          onClick={() => setMediaOpen(false)}
+          className="fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-5xl max-h-[90vh] overflow-y-auto overscroll-contain rounded-2xl bg-[#0B1325] border border-white/[0.12] p-5 sm:p-6 shadow-2xl space-y-4"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[10.5px] font-mono uppercase tracking-[0.2em] text-[#38BDF8]">
+                WORKSPACE MEDIA LIBRARY
+              </span>
+              <button
+                type="button"
+                onClick={() => setMediaOpen(false)}
+                aria-label="Close media library"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <MediaLibraryPanel
+              authToken={token}
+              onShowToast={onShowToast}
+            />
           </div>
         </div>
       )}

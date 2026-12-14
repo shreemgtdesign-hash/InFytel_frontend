@@ -39,7 +39,7 @@ function VendorLoginVaultVisual() {
   );
 }
 
-export default function VendorLoginPage({ onNavigate, onAdminLoginSuccess }) {
+export default function VendorLoginPage({ onNavigate, onAdminLoginSuccess, onShowToast }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -170,6 +170,22 @@ export default function VendorLoginPage({ onNavigate, onAdminLoginSuccess }) {
       }
     }
     setLoginResult(payload);
+    const displayName = accountProfile?.fullName || email.trim();
+    const roleOrTier =
+      accountProfile?.partnershipTier ||
+      accountProfile?.partnership ||
+      payload.userType ||
+      '';
+    onShowToast?.({
+      title: "You're Logged In",
+      body:
+        payload.welcomeMessage ||
+        `Welcome back, ${displayName}. You've logged into your Infytel workspace${
+          roleOrTier ? ` (${roleOrTier})` : ''
+        }.`,
+      variant: 'success',
+      duration: 4500,
+    });
     if (onNavigate) {
       onNavigate('vendor-dashboard', null, accountProfile);
       return;
