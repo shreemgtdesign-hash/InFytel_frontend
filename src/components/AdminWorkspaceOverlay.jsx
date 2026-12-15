@@ -50,7 +50,7 @@ function getGalleryPreviewFromChange(item) {
   const nv = item?.newValues && typeof item.newValues === 'object' ? item.newValues : {};
   const ov = item?.oldValues && typeof item.oldValues === 'object' ? item.oldValues : {};
   const firstItem = Array.isArray(nv.items) && nv.items[0] ? nv.items[0] : {};
-  const merged = { ...ov, ...nv, ...firstItem };
+  const merged = { ...item, ...ov, ...nv, ...firstItem };
   const url = merged.publicUrl || merged.fileUrl || merged.url || '';
   const mime = String(merged.mimeType || '').toLowerCase();
   const cat = String(merged.category || '').toUpperCase();
@@ -59,6 +59,7 @@ function getGalleryPreviewFromChange(item) {
     ((cat === 'IMAGE' || cat === 'EVENT_PHOTO') && Boolean(url));
   const title = merged.title || merged.originalName || merged.fileName || '';
   const isGalleryTarget =
+    Boolean(item?.isGalleryRequest) ||
     String(item?.targetModel || '').toLowerCase().includes('gallery') ||
     Boolean(url || merged.originalName || merged.fileName);
 

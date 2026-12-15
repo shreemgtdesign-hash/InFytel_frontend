@@ -144,7 +144,6 @@ export default function GalleryPage({
     };
     const [listRes, summaryRes] = await Promise.all([
       getPublicGalleryItems(filters, isAdmin ? adminToken : ''),
-      getAdminGallerySummary(isAdmin ? adminToken : undefined),
     ]);
     setLoading(false);
 
@@ -368,7 +367,7 @@ export default function GalleryPage({
   return (
     <div className="min-h-screen w-full hero-cyber-bg text-slate-100 select-none pb-20">
       {/* 1. Hero Header Section */}
-      <section className="relative pt-14 sm:pt-20 pb-10 px-4 sm:px-6 lg:px-8 border-b border-white/[0.06]">
+      <section className="relative pt-14 sm:pt-20 px-4 sm:px-6 lg:px-8 border-b border-white/[0.06]">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-2xl">

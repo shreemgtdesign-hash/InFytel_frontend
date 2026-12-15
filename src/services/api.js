@@ -4156,8 +4156,20 @@ export function updateAdminHomeSection(section = 'vision-mission', id, payload, 
   );
 }
 
-export function getAdminHomeChanges(token) {
-  return adminRequestJson('/admin/home/changes', { method: 'GET', token }, () => {
+function normalizeGalleryRequestItem(item) {
+  if (!item || typeof item !== 'object') return null;
+  return {
+    ...item,
+    targetModel:
+      item.targetModel ||
+      (item.action ? `gallery:${String(item.action).toLowerCase()}` : 'gallery'),
+    status: item.status || 'PENDING',
+    isGalleryRequest: true,
+  };
+}
+
+export async function getAdminHomeChanges(token) {
+  const res = await adminRequestJson('/admin/home/changes', { method: 'GET', token }, () => {
     const list = loadDemoStore(ADMIN_DEMO_CHANGES_KEY, []);
     return {
       ok: true,
@@ -4166,6 +4178,29 @@ export function getAdminHomeChanges(token) {
       data: list,
     };
   });
+
+  if (!res.ok) return res;
+
+  const homeList = Array.isArray(res.data) ? res.data : [];
+  const rawGalleryList = Array.isArray(res.raw?.galleryRequests) ? res.raw.galleryRequests : [];
+  const galleryList = rawGalleryList.map(normalizeGalleryRequestItem).filter(Boolean);
+
+  const mergedMap = new Map();
+  [...homeList, ...galleryList].forEach((item) => {
+    if (item?.id) mergedMap.set(item.id, item);
+  });
+
+  const merged = Array.from(mergedMap.values()).sort((a, b) => {
+    const ta = a?.createdAt ? new Date(a.createdAt).getTime() : 0;
+    const tb = b?.createdAt ? new Date(b.createdAt).getTime() : 0;
+    return tb - ta;
+  });
+
+  return {
+    ...res,
+    data: merged,
+    galleryRequests: galleryList,
+  };
 }
 
 export function getAdminHomeChangeById(id, token) {
