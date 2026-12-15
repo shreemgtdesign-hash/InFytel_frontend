@@ -19,6 +19,7 @@ import ServicesPage from './components/ServicesPage.jsx';
 import ServiceDetailPage from './components/ServiceDetailPage.jsx';
 import ContactPage from './components/ContactPage.jsx';
 import CareerPage from './components/CareerPage.jsx';
+import GalleryPage from './components/GalleryPage.jsx';
 import AdminRegisterUserPage from './components/AdminRegisterUserPage.jsx';
 import VendorLoginPage from './components/VendorLoginPage.jsx';
 import VendorDashboardPage from './components/VendorDashboardPage.jsx';
@@ -55,6 +56,7 @@ const ROUTE_PATHS = {
   about: '/about',
   services: '/services',
   career: '/career',
+  gallery: '/gallery',
   contact: '/contact',
   'admin-register-user': '/admin/register-user',
   'vendor-login': '/infytel/login',
@@ -101,6 +103,7 @@ function getRouteFromLocation() {
   if (segment.startsWith('/services/') && segment.length > '/services/'.length) return 'service-detail';
   if (segment === '/services') return 'services';
   if (segment === '/career' || segment === '/careers') return 'career';
+  if (segment === '/gallery') return 'gallery';
   if (segment === '/contact' || segment === '/contact-us') return 'contact';
   if (segment === '/admin/register-user' || segment === '/admin/users') {
     return 'admin-register-user';
@@ -158,6 +161,7 @@ export default function App() {
     () => Boolean(getAdminChangeIdFromLocation().isChangesUrl && loadStoredJson('infytel_admin_session'))
   );
   const [focusChangeId, setFocusChangeId] = useState(() => getAdminChangeIdFromLocation().changeId);
+  const [galleryRefreshKey, setGalleryRefreshKey] = useState(0);
   const [contactData, setContactData] = useState(null);
   const [careerData, setCareerData] = useState(null);
   const [isLiveApi, setIsLiveApi] = useState(false);
@@ -680,6 +684,7 @@ export default function App() {
     if (updatedRecord && isVisionMission) {
       setHomeData((prev) => (prev ? { ...prev, visionMission: updatedRecord } : prev));
     }
+    setGalleryRefreshKey((k) => k + 1);
     const [hRes, sRes] = await Promise.all([getHomeData(), getSuccessStories()]);
     setHomeData((prev) => ({
       ...(prev || {}),
@@ -739,6 +744,7 @@ export default function App() {
             reviewOpen={adminReviewOpen}
             setReviewOpen={setAdminReviewOpen}
             focusChangeId={focusChangeId}
+            onClearFocusChange={() => setFocusChangeId('')}
             changes={adminChanges}
             onChangesUpdated={setAdminChanges}
             onApprovedRefreshHome={handleApprovedRefreshHome}
@@ -995,6 +1001,25 @@ export default function App() {
           <Navbar {...navbarProps} />
           <main>
             <CareerPage data={careerData} />
+          </main>
+        </>
+      ) : currentRoute === 'gallery' ? (
+        <>
+          <Navbar {...navbarProps} />
+          <main>
+            <GalleryPage
+              isAdmin={Boolean(adminSession)}
+              adminToken={adminSession?.token || ''}
+              refreshTrigger={galleryRefreshKey}
+              onAdminMutation={() => {
+                if (!adminSession?.token) return;
+                getAdminHomeChanges(adminSession.token).then((cRes) => {
+                  if (cRes.ok && Array.isArray(cRes.data)) setAdminChanges(cRes.data);
+                });
+                refreshNotifications(adminSession.token);
+              }}
+              onShowToast={showTopPopup}
+            />
           </main>
         </>
       ) : currentRoute === 'admin-register-user' ? (

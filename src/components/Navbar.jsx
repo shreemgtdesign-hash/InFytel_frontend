@@ -154,6 +154,19 @@ export default function Navbar({
             Blogs
           </button>
 
+          {/* Gallery */}
+          <button 
+            onClick={() => handleNav('gallery')}
+            className={`relative py-1 transition-colors ${
+              currentRoute === 'gallery' ? 'text-white font-semibold' : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            Gallery
+            {currentRoute === 'gallery' && (
+              <span className="absolute -bottom-1.5 left-1/2 transform -translate-x-1/2 w-1.5 h-1.5 bg-[#E12C2C] rounded-full shadow-[0_0_8px_#E12C2C]"></span>
+            )}
+          </button>
+
           {/* Contact Us */}
           <button 
             onClick={() => handleNav('contact')}
@@ -247,6 +260,12 @@ export default function Navbar({
             className="block w-full text-left py-2 font-medium text-base text-slate-200"
           >
             Latest News & Blogs
+          </button>
+          <button 
+            onClick={() => handleNav('gallery')} 
+            className={`block w-full text-left py-2 font-medium text-base ${currentRoute === 'gallery' ? 'text-[#E12C2C]' : 'text-slate-200'}`}
+          >
+            Gallery
           </button>
           <button 
             onClick={() => handleNav('contact')} 

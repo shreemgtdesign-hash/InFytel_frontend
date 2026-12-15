@@ -28,6 +28,51 @@ import { unregisterCurrentFcmToken } from '../services/firebaseNotifications.js'
 import NotificationBell from './NotificationBell.jsx';
 import MediaLibraryPanel from './MediaLibraryPanel.jsx';
 
+function formatDiffValue(val) {
+  if (val === null || val === undefined || val === '') return '—';
+  if (typeof val === 'boolean') return val ? 'true' : 'false';
+  if (Array.isArray(val)) {
+    if (val.length === 0) return '—';
+    if (val.every((el) => el === null || typeof el !== 'object')) {
+      return val.join(', ');
+    }
+    return JSON.stringify(val, null, 2);
+  }
+  if (typeof val === 'object') {
+    const entries = Object.entries(val);
+    if (entries.length === 0) return '—';
+    return JSON.stringify(val, null, 2);
+  }
+  return String(val);
+}
+
+function getGalleryPreviewFromChange(item) {
+  const nv = item?.newValues && typeof item.newValues === 'object' ? item.newValues : {};
+  const ov = item?.oldValues && typeof item.oldValues === 'object' ? item.oldValues : {};
+  const firstItem = Array.isArray(nv.items) && nv.items[0] ? nv.items[0] : {};
+  const merged = { ...ov, ...nv, ...firstItem };
+  const url = merged.publicUrl || merged.fileUrl || merged.url || '';
+  const mime = String(merged.mimeType || '').toLowerCase();
+  const cat = String(merged.category || '').toUpperCase();
+  const isImage =
+    mime.startsWith('image/') ||
+    ((cat === 'IMAGE' || cat === 'EVENT_PHOTO') && Boolean(url));
+  const title = merged.title || merged.originalName || merged.fileName || '';
+  const isGalleryTarget =
+    String(item?.targetModel || '').toLowerCase().includes('gallery') ||
+    Boolean(url || merged.originalName || merged.fileName);
+
+  if (!isGalleryTarget) return null;
+  return {
+    url,
+    isImage,
+    title,
+    category: cat || (mime.startsWith('video/') ? 'VIDEO' : mime === 'application/pdf' ? 'REPORT' : 'GALLERY'),
+    folder: merged.folder || '',
+    mimeType: merged.mimeType || '',
+  };
+}
+
 function StatusBadge({ status }) {
   const styles = {
     PENDING: 'bg-amber-400/15 text-amber-300 border-amber-400/30',
@@ -54,6 +99,7 @@ export default function AdminWorkspaceOverlay({
   reviewOpen,
   setReviewOpen,
   focusChangeId = '',
+  onClearFocusChange,
   changes,
   onChangesUpdated,
   onApprovedRefreshHome,
@@ -196,22 +242,25 @@ export default function AdminWorkspaceOverlay({
   }, [editorOpen, reviewOpen, mediaOpen]);
 
   useEffect(() => {
-    if (!focusChangeId) return;
+    if (!focusChangeId || !reviewOpen) return;
     const match = (changes || []).find((c) => c.id === focusChangeId);
     if (match?.status) {
       setActiveFilter(match.status);
     } else {
       setActiveFilter('ALL');
     }
-  }, [focusChangeId, changes]);
+  }, [focusChangeId, reviewOpen]);
 
   if (!adminSession || !admin) return null;
 
-  const pendingList = (changes || []).filter((c) => c.status === 'PENDING');
+  const dedupedChanges = Array.from(
+    new Map((changes || []).filter((c) => c && c.id).map((c) => [c.id, c])).values()
+  );
+  const pendingList = dedupedChanges.filter((c) => c.status === 'PENDING');
   const filteredChanges =
     activeFilter === 'ALL'
-      ? changes || []
-      : (changes || []).filter((c) => c.status === activeFilter);
+      ? dedupedChanges
+      : dedupedChanges.filter((c) => c.status === activeFilter);
 
   const handleJumpToSection = (sectionId) => {
     const el = document.getElementById(sectionId);
@@ -385,6 +434,7 @@ export default function AdminWorkspaceOverlay({
       body: approvedMsg,
       variant: 'success',
     });
+    if (focusChangeId === changeId) onClearFocusChange?.();
     await refreshChangesList();
     notificationProps?.onRefresh?.();
     if (onApprovedRefreshHome) {
@@ -415,6 +465,7 @@ export default function AdminWorkspaceOverlay({
       body: reason,
       variant: 'info',
     });
+    if (focusChangeId === changeId) onClearFocusChange?.();
     await refreshChangesList();
     notificationProps?.onRefresh?.();
   };
@@ -951,27 +1002,33 @@ export default function AdminWorkspaceOverlay({
                 </div>
               ) : (
                 filteredChanges.map((item) => {
-                  const changedKeys = Object.keys(item.newValues || {});
+                  const changedKeys = Array.from(
+                    new Set([
+                      ...Object.keys(item.newValues || {}),
+                      ...Object.keys(item.oldValues || {}),
+                    ])
+                  );
                   const busy = actionBusyId === item.id;
                   const isRejectingThis = rejectTargetId === item.id;
                   const isFocused = Boolean(focusChangeId && item.id === focusChangeId);
+                  const galleryPreview = getGalleryPreviewFromChange(item);
                   return (
                     <div
                       key={item.id}
-                      className={`rounded-xl bg-[#0D172B] border p-4 space-y-3 transition-all ${
+                      className={`rounded-xl bg-[#0D172B] border p-4 space-y-3 transition-all overflow-hidden ${
                         isFocused
                           ? 'border-[#38BDF8] ring-2 ring-[#38BDF8]/40 shadow-[0_0_24px_rgba(56,189,248,0.2)]'
                           : 'border-white/[0.1]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
                           <StatusBadge status={item.status} />
-                          <span className="text-[11px] font-mono text-slate-300">
+                          <span className="text-[11px] font-mono text-slate-300 truncate">
                             {item.targetModel}
                           </span>
                         </div>
-                        <span className="text-[10.5px] text-slate-500 flex items-center gap-1">
+                        <span className="text-[10.5px] text-slate-500 flex items-center gap-1 shrink-0">
                           <Clock className="w-3 h-3" />
                           {new Date(item.createdAt).toLocaleString()}
                         </span>
@@ -984,12 +1041,56 @@ export default function AdminWorkspaceOverlay({
                         </span>
                       </div>
 
+                      {/* Optional Gallery File / Image Preview */}
+                      {galleryPreview && (
+                        <div className="rounded-lg bg-[#070E1E] border border-white/[0.08] p-3 flex items-center gap-3">
+                          {galleryPreview.isImage && galleryPreview.url ? (
+                            <img
+                              src={galleryPreview.url}
+                              alt={galleryPreview.title || 'Gallery preview'}
+                              className="w-16 h-12 rounded-md object-cover bg-black/40 shrink-0 border border-white/10"
+                            />
+                          ) : (
+                            <div className="w-16 h-12 rounded-md bg-[#0E1B33] border border-[#38BDF8]/30 flex items-center justify-center text-[10px] font-mono font-bold text-[#38BDF8] shrink-0">
+                              {galleryPreview.category}
+                            </div>
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <div className="text-xs font-semibold text-white truncate">
+                              {galleryPreview.title || 'Gallery Asset'}
+                            </div>
+                            <div className="text-[10.5px] text-slate-400 truncate mt-0.5">
+                              {galleryPreview.category}
+                              {galleryPreview.folder ? ` · ${galleryPreview.folder}` : ''}
+                            </div>
+                            {galleryPreview.url && (
+                              <a
+                                href={galleryPreview.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-block mt-1 text-[10.5px] text-[#38BDF8] hover:underline font-medium"
+                              >
+                                Open file preview →
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
                       {/* Old vs New Diff */}
                       <div className="space-y-2">
                         {changedKeys.map((key) => {
-                          const oldVal = item.oldValues?.[key];
-                          const newVal = item.newValues?.[key];
-                          const fmt = (v) => (Array.isArray(v) ? v.join(', ') : String(v ?? '—'));
+                          const hasOld =
+                            item.oldValues &&
+                            Object.prototype.hasOwnProperty.call(item.oldValues, key) &&
+                            item.oldValues[key] !== null &&
+                            item.oldValues[key] !== undefined &&
+                            item.oldValues[key] !== '';
+                          const hasNew =
+                            item.newValues &&
+                            Object.prototype.hasOwnProperty.call(item.newValues, key);
+                          const oldFormatted = hasOld ? formatDiffValue(item.oldValues[key]) : '';
+                          const newFormatted = hasNew ? formatDiffValue(item.newValues[key]) : 'Removed';
                           return (
                             <div
                               key={key}
@@ -998,11 +1099,13 @@ export default function AdminWorkspaceOverlay({
                               <div className="text-[10px] font-mono uppercase tracking-wider text-[#38BDF8]">
                                 {key}
                               </div>
-                              <div className="text-rose-300/80 line-through break-words">
-                                {fmt(oldVal)}
-                              </div>
-                              <div className="text-emerald-300 font-medium break-words">
-                                {fmt(newVal)}
+                              {hasOld && (
+                                <div className="text-rose-300/80 line-through break-all whitespace-pre-wrap">
+                                  {oldFormatted}
+                                </div>
+                              )}
+                              <div className="text-emerald-300 font-medium break-all whitespace-pre-wrap">
+                                {newFormatted}
                               </div>
                             </div>
                           );

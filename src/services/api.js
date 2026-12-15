@@ -4618,3 +4618,253 @@ export async function deleteMediaItem(mediaId, authToken) {
     };
   }
 }
+
+/* =========================================================
+   ADMIN GALLERY & PUBLIC WEBSITE GALLERY APIs
+   Supports IMAGE, EVENT_PHOTO, VIDEO, REPORT (PDF/Office docs), OTHER
+   ========================================================= */
+export async function uploadAdminGalleryFiles(filesInput, metadata = {}, adminToken) {
+  const filesList = Array.isArray(filesInput)
+    ? filesInput.slice(0, 10)
+    : [filesInput].filter(Boolean);
+  if (filesList.length === 0) {
+    return { ok: false, status: 400, message: 'Select at least one file to upload.' };
+  }
+
+  const formData = new FormData();
+  filesList.forEach((file) => formData.append('file', file));
+
+  if (metadata.category && metadata.category !== 'AUTO') {
+    formData.append('category', metadata.category);
+  }
+  if (metadata.folder && String(metadata.folder).trim()) {
+    formData.append('folder', String(metadata.folder).trim());
+  }
+  if (metadata.title && String(metadata.title).trim()) {
+    formData.append('title', String(metadata.title).trim());
+  }
+  if (metadata.description && String(metadata.description).trim()) {
+    formData.append('description', String(metadata.description).trim());
+  }
+  if (metadata.altText && String(metadata.altText).trim()) {
+    formData.append('altText', String(metadata.altText).trim());
+  }
+  if (metadata.eventName && String(metadata.eventName).trim()) {
+    formData.append('eventName', String(metadata.eventName).trim());
+  }
+  if (metadata.eventDate && String(metadata.eventDate).trim()) {
+    formData.append('eventDate', String(metadata.eventDate).trim());
+  }
+  if (metadata.tags && String(metadata.tags).trim()) {
+    formData.append('tags', String(metadata.tags).trim());
+  }
+  if (metadata.isPublished !== undefined) {
+    formData.append('isPublished', String(Boolean(metadata.isPublished)));
+  }
+  if (
+    metadata.displayOrder !== undefined &&
+    metadata.displayOrder !== '' &&
+    Number.isFinite(Number(metadata.displayOrder))
+  ) {
+    formData.append('displayOrder', String(Math.max(0, Math.floor(Number(metadata.displayOrder)))));
+  }
+
+  const headers = {};
+  if (adminToken) headers.Authorization = `Bearer ${adminToken}`;
+
+  try {
+    const res = await fetchWithTimeout(
+      `${API_BASE_URL}/admin/gallery/upload`,
+      { method: 'POST', headers, body: formData },
+      60000
+    );
+    const json = await res.json().catch(() => ({}));
+    if (res.ok && json?.success !== false) {
+      return {
+        ok: true,
+        status: res.status,
+        message: json.message || 'Gallery file(s) uploaded successfully',
+        data: json.data ?? null,
+        items: Array.isArray(json.items)
+          ? json.items
+          : Array.isArray(json.data)
+            ? json.data
+            : json.data
+              ? [json.data]
+              : [],
+        isLive: true,
+      };
+    }
+    return {
+      ok: false,
+      status: res.status,
+      message: json?.message || `Gallery upload failed (${res.status})`,
+      isLive: true,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      status: 0,
+      message: err.message || 'Unable to upload gallery file(s).',
+      isLive: false,
+    };
+  }
+}
+
+function buildGalleryQueryParams({
+  category = 'all',
+  folder = 'all',
+  eventName = '',
+  isPublished,
+  search = '',
+  page = 1,
+  limit = 24,
+} = {}) {
+  const params = new URLSearchParams({
+    category: String(category || 'all'),
+    folder: String(folder || 'all'),
+    page: String(page),
+    limit: String(limit),
+  });
+  if (eventName && String(eventName).trim()) params.set('eventName', String(eventName).trim());
+  if (isPublished !== undefined && isPublished !== 'all') {
+    params.set('isPublished', String(isPublished));
+  }
+  if (search && String(search).trim()) params.set('search', String(search).trim());
+  return params.toString();
+}
+
+export async function getAdminGalleryItems(filters = {}, adminToken) {
+  const qs = buildGalleryQueryParams(filters);
+  const headers = {};
+  if (adminToken) headers.Authorization = `Bearer ${adminToken}`;
+
+  try {
+    const res = await fetchWithTimeout(
+      `${API_BASE_URL}/admin/gallery?${qs}`,
+      { method: 'GET', headers },
+      15000
+    );
+    const json = await res.json().catch(() => ({}));
+    if (res.ok && json?.success !== false) {
+      const rows = Array.isArray(json.data) ? json.data : Array.isArray(json.items) ? json.items : [];
+      return {
+        ok: true,
+        status: res.status,
+        data: rows,
+        pagination: json.pagination || {
+          total: rows.length,
+          returned: rows.length,
+          page: filters.page || 1,
+          limit: filters.limit || 24,
+          totalPages: 1,
+        },
+        isLive: true,
+      };
+    }
+    return {
+      ok: false,
+      status: res.status,
+      message: json?.message || `Failed to load gallery (${res.status})`,
+      data: [],
+      isLive: true,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      status: 0,
+      message: err.message || 'Unable to reach gallery endpoint.',
+      data: [],
+      isLive: false,
+    };
+  }
+}
+
+export async function getPublicGalleryItems(filters = {}, authToken = '') {
+  if (authToken) {
+    return getAdminGalleryItems(filters, authToken);
+  }
+  const qs = buildGalleryQueryParams(filters);
+  try {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/home/gallery?${qs}`, { method: 'GET' }, 12000);
+    const json = await res.json().catch(() => ({}));
+    if (res.ok && json?.success !== false) {
+      const rows = Array.isArray(json.data)
+        ? json.data
+        : Array.isArray(json.items)
+          ? json.items
+          : [];
+      return {
+        ok: true,
+        status: res.status,
+        categories: Array.isArray(json.categories) ? json.categories : [],
+        data: rows,
+        pagination: json.pagination || {
+          total: rows.length,
+          returned: rows.length,
+          page: filters.page || 1,
+          limit: filters.limit || 24,
+          totalPages: 1,
+        },
+        isLive: true,
+      };
+    }
+    return {
+      ok: false,
+      status: res.status,
+      message: json?.message || `Unable to load gallery (${res.status})`,
+      data: [],
+      isLive: true,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      status: 0,
+      message: err.message || 'Gallery items are currently unavailable.',
+      data: [],
+      isLive: false,
+    };
+  }
+}
+
+export async function getAdminGalleryItemById(id, adminToken = '') {
+  const headers = {};
+  if (adminToken) headers.Authorization = `Bearer ${adminToken}`;
+  const url = adminToken
+    ? `${API_BASE_URL}/admin/gallery/${encodeURIComponent(id)}`
+    : `${API_BASE_URL}/home/gallery/${encodeURIComponent(id)}`;
+
+  try {
+    const res = await fetchWithTimeout(url, { method: 'GET', headers }, 12000);
+    const json = await res.json().catch(() => ({}));
+    if (res.ok && json?.success !== false && json?.data) {
+      return { ok: true, status: res.status, data: json.data, isLive: true };
+    }
+    return {
+      ok: false,
+      status: res.status,
+      message: json?.message || `Failed to load gallery item (${res.status})`,
+      isLive: true,
+    };
+  } catch (err) {
+    return { ok: false, status: 0, message: err.message, isLive: false };
+  }
+}
+
+export async function updateAdminGalleryItem(id, payload, adminToken) {
+  return adminRequestJson(
+    `/admin/gallery/${encodeURIComponent(id)}`,
+    { method: 'PATCH', body: payload, token: adminToken }
+  );
+}
+
+export async function deleteAdminGalleryItem(id, adminToken) {
+  return adminRequestJson(
+    `/admin/gallery/${encodeURIComponent(id)}`,
+    { method: 'DELETE', token: adminToken }
+  );
+}
+
+export async function getAdminGallerySummary(adminToken) {
+  return adminRequestJson('/admin/gallery/summary', { method: 'GET', token: adminToken });
+}

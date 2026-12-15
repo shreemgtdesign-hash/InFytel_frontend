@@ -82,6 +82,11 @@ export default function Footer({ onNavigate, onOpenQuote }) {
                 </button>
               </li>
               <li>
+                <button onClick={() => onNavigate && onNavigate('gallery')} className="hover:text-white transition-colors">
+                  Gallery
+                </button>
+              </li>
+              <li>
                 <button onClick={() => onNavigate && onNavigate('career')} className="hover:text-white transition-colors">
                   Careers at Infytel
                 </button>
