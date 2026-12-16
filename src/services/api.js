@@ -4486,7 +4486,7 @@ export function unregisterFcmToken(fcmToken, authToken) {
 }
 
 /* =========================================================
-   MEDIA LIBRARY APIs (Upload, List & Delete Images)
+   MEDIA LIBRARY APIs (Upload, List & Delete Media Files)
    ========================================================= */
 export async function getMediaLibrary(
   { page = 1, limit = 24, folder = 'all', scope = 'all' } = {},
@@ -4548,7 +4548,7 @@ export async function uploadMediaFile(
 ) {
   const filesList = Array.isArray(fileOrFiles) ? fileOrFiles : [fileOrFiles].filter(Boolean);
   if (filesList.length === 0) {
-    return { ok: false, status: 400, message: 'Please select an image file to upload.' };
+    return { ok: false, status: 400, message: 'Please select a file to upload.' };
   }
 
   const sendUpload = async (fieldName) => {
@@ -4568,7 +4568,7 @@ export async function uploadMediaFile(
         headers,
         body: formData,
       },
-      30000
+      60000
     );
     const json = await res.json().catch(() => ({}));
     return { res, json };
@@ -4591,7 +4591,7 @@ export async function uploadMediaFile(
       return {
         ok: true,
         status: res.status,
-        message: json.message || 'Image uploaded to media library successfully',
+        message: json.message || 'File uploaded to media library successfully',
         count: json.count ?? 1,
         data: json.data ?? null,
         items: Array.isArray(json.items)
@@ -4613,7 +4613,7 @@ export async function uploadMediaFile(
     return {
       ok: false,
       status: 0,
-      message: err.message || 'Unable to upload image. Please try again.',
+      message: err.message || 'Unable to upload file. Please try again.',
       isLive: false,
     };
   }

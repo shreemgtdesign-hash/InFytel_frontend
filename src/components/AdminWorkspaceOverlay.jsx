@@ -1219,6 +1219,12 @@ export default function AdminWorkspaceOverlay({
             </div>
             <MediaLibraryPanel
               authToken={token}
+              isAdmin={true}
+              allowAllFileTypes={true}
+              onAdminMutation={() => {
+                refreshChangesList();
+                notificationProps?.onRefresh?.();
+              }}
               onShowToast={onShowToast}
             />
           </div>

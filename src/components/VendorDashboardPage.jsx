@@ -879,6 +879,7 @@ export default function VendorDashboardPage({
             <MediaLibraryPanel
               authToken={authToken}
               theme={theme}
+              isAdmin={false}
               onShowToast={onShowToast}
             />
           )}

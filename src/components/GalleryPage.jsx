@@ -135,11 +135,11 @@ export default function GalleryPage({
     setLoading(true);
     setErrorMsg('');
     const filters = {
-      category,
-      folder,
-      search: searchTerm,
+      category: isAdmin ? category : 'all',
+      folder: isAdmin ? folder : 'all',
+      search: isAdmin ? searchTerm : '',
       page,
-      limit: 24,
+      limit: isAdmin ? 24 : 100,
       ...(isAdmin && publishedFilter !== 'all' ? { isPublished: publishedFilter } : {}),
     };
     const [listRes, summaryRes] = await Promise.all([
@@ -209,6 +209,48 @@ export default function GalleryPage({
       if (it?.folder) set.add(it.folder);
     });
     return Array.from(set);
+  }, [items]);
+
+  const publicCategorySections = useMemo(() => {
+    const imageItems = [];
+    const videoItems = [];
+    const docItems = [];
+
+    items.forEach((item) => {
+      const cat = String(item?.category || '').toUpperCase();
+      const kind = resolveKind(item);
+      if (cat === 'VIDEO' || kind === 'video') {
+        videoItems.push(item);
+      } else if (cat === 'REPORT' || cat === 'OTHER' || kind === 'pdf' || kind === 'document') {
+        docItems.push(item);
+      } else {
+        imageItems.push(item);
+      }
+    });
+
+    return [
+      {
+        id: 'images',
+        title: 'Images',
+        subtitle: 'Visual showcases, event photography, and solution graphics',
+        icon: ImageIcon,
+        items: imageItems,
+      },
+      {
+        id: 'videos',
+        title: 'Videos',
+        subtitle: 'Product walkthroughs, keynotes, and recorded highlights',
+        icon: Film,
+        items: videoItems,
+      },
+      {
+        id: 'documents-reports',
+        title: 'Documents and Reports',
+        subtitle: 'Whitepapers, presentations, brochures, and PDF reports',
+        icon: FileText,
+        items: docItems,
+      },
+    ].filter((section) => section.items.length > 0);
   }, [items]);
 
   const handleFilesSelected = (fileList) => {
@@ -399,8 +441,8 @@ export default function GalleryPage({
             )}
           </div>
 
-          {/* Public & Admin Gallery Category Summary Strip */}
-          {summary && (
+          {/* Admin Gallery Category Summary Strip */}
+          {isAdmin && summary && (
             <div className="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
               <button
                 type="button"
@@ -687,59 +729,59 @@ export default function GalleryPage({
         </div>
       </section>
 
-      {/* 2. Category Filters & Content Grid */}
+      {/* 2. Category Filters (Admin Only) & Content Grid */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          {/* Category Tabs */}
-          <div className="flex flex-wrap gap-2">
-            {CATEGORY_TABS.map((tab) => {
-              const Icon = tab.icon;
-              const active = category === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => {
-                    setCategory(tab.key);
-                    setPage(1);
-                  }}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 border transition-all ${
-                    active
-                      ? 'bg-[#38C6F4] text-[#04101E] border-[#38C6F4] shadow-[0_6px_20px_rgba(56,198,244,0.28)]'
-                      : 'bg-[#0B1325]/90 border-white/10 text-slate-300 hover:text-white hover:border-white/25'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Search, Folder, Published Filter & Refresh */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0B1325] border border-white/10 text-xs">
-              <FolderOpen className="w-3.5 h-3.5 text-[#38BDF8]" />
-              <select
-                value={folder}
-                onChange={(e) => {
-                  setFolder(e.target.value);
-                  setPage(1);
-                }}
-                className="bg-transparent text-xs text-white outline-none cursor-pointer"
-              >
-                <option value="all" className="bg-[#0B1325]">
-                  All folders
-                </option>
-                {availableFolders.map((f) => (
-                  <option key={f} value={f} className="bg-[#0B1325]">
-                    {f}
-                  </option>
-                ))}
-              </select>
+        {isAdmin && (
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            {/* Category Tabs */}
+            <div className="flex flex-wrap gap-2">
+              {CATEGORY_TABS.map((tab) => {
+                const Icon = tab.icon;
+                const active = category === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => {
+                      setCategory(tab.key);
+                      setPage(1);
+                    }}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 border transition-all ${
+                      active
+                        ? 'bg-[#38C6F4] text-[#04101E] border-[#38C6F4] shadow-[0_6px_20px_rgba(56,198,244,0.28)]'
+                        : 'bg-[#0B1325]/90 border-white/10 text-slate-300 hover:text-white hover:border-white/25'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
             </div>
 
-            {isAdmin && (
+            {/* Search, Folder, Published Filter & Refresh */}
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0B1325] border border-white/10 text-xs">
+                <FolderOpen className="w-3.5 h-3.5 text-[#38BDF8]" />
+                <select
+                  value={folder}
+                  onChange={(e) => {
+                    setFolder(e.target.value);
+                    setPage(1);
+                  }}
+                  className="bg-transparent text-xs text-white outline-none cursor-pointer"
+                >
+                  <option value="all" className="bg-[#0B1325]">
+                    All folders
+                  </option>
+                  {availableFolders.map((f) => (
+                    <option key={f} value={f} className="bg-[#0B1325]">
+                      {f}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <select
                 value={publishedFilter}
                 onChange={(e) => {
@@ -752,29 +794,29 @@ export default function GalleryPage({
                 <option value="true">Published Only</option>
                 <option value="false">Drafts Only</option>
               </select>
-            )}
 
-            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0B1325] border border-white/10 w-56">
-              <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-              <input
-                type="text"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search title, event, tag..."
-                className="w-full bg-transparent text-xs text-white placeholder-slate-500 outline-none"
-              />
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0B1325] border border-white/10 w-56">
+                <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <input
+                  type="text"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  placeholder="Search title, event, tag..."
+                  className="w-full bg-transparent text-xs text-white placeholder-slate-500 outline-none"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={loadGallery}
+                title="Refresh gallery"
+                className="p-2.5 rounded-xl bg-[#0B1325] border border-white/10 text-slate-300 hover:text-white transition-colors"
+              >
+                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+              </button>
             </div>
-
-            <button
-              type="button"
-              onClick={loadGallery}
-              title="Refresh gallery"
-              className="p-2.5 rounded-xl bg-[#0B1325] border border-white/10 text-slate-300 hover:text-white transition-colors"
-            >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            </button>
           </div>
-        </div>
+        )}
 
         {errorMsg && (
           <div className="rounded-xl bg-[#0B1325] border border-white/10 px-5 py-4 text-xs text-slate-300">
@@ -782,165 +824,212 @@ export default function GalleryPage({
           </div>
         )}
 
-        {/* Cards Grid */}
-        {loading && items.length === 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {Array.from({ length: 6 }).map((_, idx) => (
+        {/* Cards Grid (Admin Flat Grid vs. Public Category-Grouped Sections) */}
+        {(() => {
+          const renderGalleryCard = (item) => {
+            const kind = resolveKind(item);
+            const mediaUrl = getItemUrl(item);
+            const ext = getFileExtension(item);
+            return (
               <div
-                key={idx}
-                className="h-72 rounded-2xl bg-[#0B1325]/80 border border-white/[0.06] animate-pulse"
-              />
-            ))}
-          </div>
-        ) : items.length === 0 ? (
-          <div className="rounded-2xl bg-[#0B1325]/90 border border-white/[0.08] py-16 px-6 text-center space-y-2">
-            <ImageIcon className="w-10 h-10 mx-auto text-slate-500" />
-            <h3 className="text-base font-bold text-white">No gallery items found</h3>
-            <p className="text-xs text-slate-400 max-w-md mx-auto">
-              {isAdmin
-                ? 'Click "Upload to Gallery" above to add images, event photos, videos, or PDF reports.'
-                : 'Check back soon for new photos, videos, and published reports from Infytel.'}
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {items.map((item) => {
-              const kind = resolveKind(item);
-              const mediaUrl = getItemUrl(item);
-              const ext = getFileExtension(item);
-              return (
-                <div
-                  key={item.id}
-                  onClick={() => handleOpenPreview(item)}
-                  className="rounded-2xl bg-[#0B1325]/95 border border-white/[0.09] hover:border-[#38BDF8]/45 overflow-hidden flex flex-col cursor-pointer transition-all group shadow-xl"
-                >
-                  {/* Visual Preview Area */}
-                  <div className="relative aspect-[16/10] bg-[#060C18] overflow-hidden flex items-center justify-center">
-                    {kind === 'image' && mediaUrl ? (
-                      <img
-                        src={mediaUrl}
-                        alt={item.altText || item.title || item.originalName}
-                        loading="lazy"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                    ) : kind === 'video' ? (
-                      <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#0A1730] to-[#060D1D] gap-2">
-                        <div className="w-12 h-12 rounded-full bg-[#38C6F4]/20 border border-[#38BDF8]/50 flex items-center justify-center text-[#38BDF8] group-hover:scale-110 transition-transform">
-                          <Play className="w-5 h-5 fill-current ml-0.5" />
-                        </div>
-                        <span className="text-[11px] font-mono text-slate-300 uppercase">
-                          Video · {ext}
-                        </span>
+                key={item.id}
+                onClick={() => handleOpenPreview(item)}
+                className="rounded-2xl bg-[#0B1325]/95 border border-white/[0.09] hover:border-[#38BDF8]/45 overflow-hidden flex flex-col cursor-pointer transition-all group shadow-xl"
+              >
+                {/* Visual Preview Area */}
+                <div className="relative aspect-[16/10] bg-[#060C18] overflow-hidden flex items-center justify-center">
+                  {kind === 'image' && mediaUrl ? (
+                    <img
+                      src={mediaUrl}
+                      alt={item.altText || item.title || item.originalName}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  ) : kind === 'video' ? (
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#0A1730] to-[#060D1D] gap-2">
+                      <div className="w-12 h-12 rounded-full bg-[#38C6F4]/20 border border-[#38BDF8]/50 flex items-center justify-center text-[#38BDF8] group-hover:scale-110 transition-transform">
+                        <Play className="w-5 h-5 fill-current ml-0.5" />
                       </div>
-                    ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#0D1A33] to-[#070E1E] gap-2 px-4">
-                        <div
-                          className={`w-12 h-12 rounded-2xl border flex items-center justify-center ${
-                            kind === 'pdf'
-                              ? 'bg-rose-500/15 border-rose-400/35 text-rose-300'
-                              : 'bg-[#38BDF8]/15 border-[#38BDF8]/35 text-[#38BDF8]'
-                          }`}
-                        >
-                          <FileText className="w-6 h-6" />
-                        </div>
-                        <span className="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-mono font-bold text-white">
-                          {ext} · {formatBytes(item.sizeBytes)}
-                        </span>
+                      <span className="text-[11px] font-mono text-slate-300 uppercase">
+                        Video · {ext}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#0D1A33] to-[#070E1E] gap-2 px-4">
+                      <div
+                        className={`w-12 h-12 rounded-2xl border flex items-center justify-center ${
+                          kind === 'pdf'
+                            ? 'bg-rose-500/15 border-rose-400/35 text-rose-300'
+                            : 'bg-[#38BDF8]/15 border-[#38BDF8]/35 text-[#38BDF8]'
+                        }`}
+                      >
+                        <FileText className="w-6 h-6" />
                       </div>
+                      <span className="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-mono font-bold text-white">
+                        {ext} · {formatBytes(item.sizeBytes)}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Top Left Category Pill */}
+                  <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-black/75 border border-white/10 text-[10px] font-mono uppercase text-[#38BDF8]">
+                    {(item.category || 'IMAGE').replace('_', ' ')}
+                  </span>
+
+                  {/* Draft indicator for Admin */}
+                  {isAdmin && item.isPublished === false && (
+                    <span className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-[10px] font-mono uppercase text-amber-300">
+                      Draft
+                    </span>
+                  )}
+                </div>
+
+                {/* Card Details */}
+                <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                  <div>
+                    <h3 className="text-sm font-bold text-white line-clamp-1 group-hover:text-[#38BDF8] transition-colors">
+                      {item.title || item.originalName || item.fileName}
+                    </h3>
+                    {item.description && (
+                      <p className="text-xs text-slate-400 mt-1 line-clamp-2 leading-relaxed">
+                        {item.description}
+                      </p>
                     )}
 
-                    {/* Top Left Category Pill */}
-                    <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-black/75 border border-white/10 text-[10px] font-mono uppercase text-[#38BDF8]">
-                      {(item.category || 'IMAGE').replace('_', ' ')}
+                    <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[10.5px] text-slate-400">
+                      {item.eventName && (
+                        <span className="inline-flex items-center gap-1 text-slate-300">
+                          <Calendar className="w-3 h-3 text-[#38BDF8]" />
+                          {item.eventName}
+                        </span>
+                      )}
+                      {item.folder && (
+                        <span className="inline-flex items-center gap-1">
+                          <FolderOpen className="w-3 h-3" />
+                          {item.folder}
+                        </span>
+                      )}
+                    </div>
+
+                    {Array.isArray(item.tags) && item.tags.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {item.tags.slice(0, 4).map((t) => (
+                          <span
+                            key={t}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[9.5px] text-slate-300"
+                          >
+                            <Tag className="w-2.5 h-2.5 text-[#38BDF8]" />
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Footer Actions */}
+                  <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between gap-2 text-[11px]">
+                    <span className="text-[#38BDF8] font-semibold inline-flex items-center gap-1">
+                      <span>{kind === 'pdf' || kind === 'document' ? 'Open File' : 'Preview'}</span>
+                      <ExternalLink className="w-3 h-3" />
                     </span>
 
-                    {/* Draft indicator for Admin */}
-                    {isAdmin && item.isPublished === false && (
-                      <span className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-[10px] font-mono uppercase text-amber-300">
-                        Draft
-                      </span>
+                    {isAdmin ? (
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={(e) => handleOpenEdit(item, e)}
+                          className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 inline-flex items-center gap-1"
+                        >
+                          <Edit3 className="w-3 h-3 text-[#38BDF8]" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={deletingId === item.id}
+                          onClick={(e) => handleDelete(item, e)}
+                          className="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 inline-flex items-center gap-1 disabled:opacity-50"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                          <span>{deletingId === item.id ? '...' : 'Delete'}</span>
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="text-slate-400 font-mono">{formatBytes(item.sizeBytes)}</span>
                     )}
                   </div>
+                </div>
+              </div>
+            );
+          };
 
-                  {/* Card Details */}
-                  <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                    <div>
-                      <h3 className="text-sm font-bold text-white line-clamp-1 group-hover:text-[#38BDF8] transition-colors">
-                        {item.title || item.originalName || item.fileName}
-                      </h3>
-                      {item.description && (
-                        <p className="text-xs text-slate-400 mt-1 line-clamp-2 leading-relaxed">
-                          {item.description}
-                        </p>
-                      )}
+          if (loading && items.length === 0) {
+            return (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {Array.from({ length: 6 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    className="h-72 rounded-2xl bg-[#0B1325]/80 border border-white/[0.06] animate-pulse"
+                  />
+                ))}
+              </div>
+            );
+          }
 
-                      <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[10.5px] text-slate-400">
-                        {item.eventName && (
-                          <span className="inline-flex items-center gap-1 text-slate-300">
-                            <Calendar className="w-3 h-3 text-[#38BDF8]" />
-                            {item.eventName}
-                          </span>
-                        )}
-                        {item.folder && (
-                          <span className="inline-flex items-center gap-1">
-                            <FolderOpen className="w-3 h-3" />
-                            {item.folder}
-                          </span>
-                        )}
-                      </div>
+          if (items.length === 0) {
+            return (
+              <div className="rounded-2xl bg-[#0B1325]/90 border border-white/[0.08] py-16 px-6 text-center space-y-2">
+                <ImageIcon className="w-10 h-10 mx-auto text-slate-500" />
+                <h3 className="text-base font-bold text-white">No gallery items found</h3>
+                <p className="text-xs text-slate-400 max-w-md mx-auto">
+                  {isAdmin
+                    ? 'Click "Upload to Gallery" above to add images, event photos, videos, or PDF reports.'
+                    : 'Check back soon for new photos, videos, and published reports from Infytel.'}
+                </p>
+              </div>
+            );
+          }
 
-                      {Array.isArray(item.tags) && item.tags.length > 0 && (
-                        <div className="mt-2 flex flex-wrap gap-1.5">
-                          {item.tags.slice(0, 4).map((t) => (
-                            <span
-                              key={t}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[9.5px] text-slate-300"
-                            >
-                              <Tag className="w-2.5 h-2.5 text-[#38BDF8]" />
-                              {t}
-                            </span>
-                          ))}
+          if (isAdmin) {
+            return (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {items.map((item) => renderGalleryCard(item))}
+              </div>
+            );
+          }
+
+          return (
+            <div className="space-y-12">
+              {publicCategorySections.map((section) => {
+                const SectionIcon = section.icon;
+                return (
+                  <div key={section.id} className="space-y-5">
+                    <div className="flex items-center justify-between gap-3 pb-3 border-b border-white/[0.08]">
+                      <div className="flex items-center gap-3">
+                        <div className="w-1.5 h-8 rounded-full bg-gradient-to-b from-[#38C6F4] to-[#E12C2C] shrink-0" />
+                        <div className="w-9 h-9 rounded-xl bg-[#38C6F4]/12 border border-[#38BDF8]/30 flex items-center justify-center text-[#38BDF8] shrink-0">
+                          <SectionIcon className="w-4 h-4" />
                         </div>
-                      )}
+                        <div>
+                          <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
+                            {section.title}
+                          </h2>
+                          <p className="text-xs text-slate-400">{section.subtitle}</p>
+                        </div>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-full bg-[#0B1325] border border-white/10 text-[11px] font-mono text-slate-300 shrink-0">
+                        {section.items.length} {section.items.length === 1 ? 'item' : 'items'}
+                      </span>
                     </div>
 
-                    {/* Footer Actions */}
-                    <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between gap-2 text-[11px]">
-                      <span className="text-[#38BDF8] font-semibold inline-flex items-center gap-1">
-                        <span>{kind === 'pdf' || kind === 'document' ? 'Open File' : 'Preview'}</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </span>
-
-                      {isAdmin ? (
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={(e) => handleOpenEdit(item, e)}
-                            className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 inline-flex items-center gap-1"
-                          >
-                            <Edit3 className="w-3 h-3 text-[#38BDF8]" />
-                            <span>Edit</span>
-                          </button>
-                          <button
-                            type="button"
-                            disabled={deletingId === item.id}
-                            onClick={(e) => handleDelete(item, e)}
-                            className="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 inline-flex items-center gap-1 disabled:opacity-50"
-                          >
-                            <Trash2 className="w-3 h-3" />
-                            <span>{deletingId === item.id ? '...' : 'Delete'}</span>
-                          </button>
-                        </div>
-                      ) : (
-                        <span className="text-slate-400 font-mono">{formatBytes(item.sizeBytes)}</span>
-                      )}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                      {section.items.map((item) => renderGalleryCard(item))}
                     </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+                );
+              })}
+            </div>
+          );
+        })()}
 
         {/* Pagination */}
         {(pagination.totalPages || 1) > 1 && (
