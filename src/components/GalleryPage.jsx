@@ -25,11 +25,17 @@ import {
 import {
   deleteAdminGalleryItem,
   getAdminGalleryItemById,
-  getAdminGallerySummary,
   getPublicGalleryItems,
   updateAdminGalleryItem,
   uploadAdminGalleryFiles,
 } from '../services/api.js';
+import DocumentViewer, {
+  formatFileBytes as formatBytes,
+  getFileExtension,
+  getKindBadgeStyle,
+  getMediaUrl as getItemUrl,
+  resolveMediaKind as resolveKind,
+} from './DocumentViewer.jsx';
 
 const CATEGORY_TABS = [
   { key: 'all', label: 'All Media', icon: Layers },
@@ -42,38 +48,6 @@ const CATEGORY_TABS = [
 
 const UPLOAD_ACCEPT =
   '.jpg,.jpeg,.png,.webp,.gif,.avif,.mp4,.mov,.webm,.avi,.mkv,.pdf,.csv,.txt,.json,.doc,.docx,.xls,.xlsx,.ppt,.pptx,image/*,video/*,application/pdf';
-
-function formatBytes(bytes) {
-  const n = Number(bytes);
-  if (!Number.isFinite(n) || n <= 0) return '0 B';
-  if (n < 1024) return `${n} B`;
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
-  return `${(n / (1024 * 1024)).toFixed(2)} MB`;
-}
-
-function getFileExtension(item) {
-  const name = item?.originalName || item?.fileName || '';
-  const match = name.match(/\.([a-z0-9]+)$/i);
-  if (match) return match[1].toUpperCase();
-  const mime = String(item?.mimeType || '');
-  if (mime.includes('/')) return mime.split('/')[1].split('+')[0].toUpperCase();
-  return 'FILE';
-}
-
-function resolveKind(item) {
-  const cat = String(item?.category || '').toUpperCase();
-  const mime = String(item?.mimeType || '').toLowerCase();
-  if (cat === 'VIDEO' || mime.startsWith('video/')) return 'video';
-  if (cat === 'IMAGE' || cat === 'EVENT_PHOTO' || mime.startsWith('image/')) return 'image';
-  if (mime === 'application/pdf' || /\.pdf$/i.test(item?.originalName || item?.fileName || '')) {
-    return 'pdf';
-  }
-  return 'document';
-}
-
-function getItemUrl(item) {
-  return item?.fileUrl || item?.publicUrl || item?.url || '';
-}
 
 export default function GalleryPage({
   isAdmin = false,
@@ -221,7 +195,7 @@ export default function GalleryPage({
       const kind = resolveKind(item);
       if (cat === 'VIDEO' || kind === 'video') {
         videoItems.push(item);
-      } else if (cat === 'REPORT' || cat === 'OTHER' || kind === 'pdf' || kind === 'document') {
+      } else if (cat === 'REPORT' || cat === 'OTHER' || !['image', 'video'].includes(kind)) {
         docItems.push(item);
       } else {
         imageItems.push(item);
@@ -407,22 +381,24 @@ export default function GalleryPage({
   };
 
   return (
-    <div className="min-h-screen w-full hero-cyber-bg text-slate-100 select-none pb-20">
+    <div className="w-full min-h-screen bg-[#020610] text-slate-100 select-none">
       {/* 1. Hero Header Section */}
-      <section className="relative pt-14 sm:pt-20 px-4 sm:px-6 lg:px-8 border-b border-white/[0.06]">
-        <div className="max-w-7xl mx-auto">
+      <section className="relative hero-cyber-bg border-b border-white/[0.06] overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 lg:py-20 relative z-10">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0D1527]/90 border border-white/10 text-xs font-semibold text-[#38BDF8] mb-4 font-mono tracking-wider uppercase">
-                <span className="w-2 h-2 rounded-full bg-[#E12C2C] shadow-[0_0_8px_#E12C2C]" />
-                <span>GALLERY &amp; RESOURCES</span>
+              <div className="flex items-center gap-2.5 mb-4">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#E12C2C] shadow-[0_0_8px_#E12C2C]" />
+                <span className="text-[11px] font-semibold text-[#5E8BB6] uppercase tracking-[0.22em] font-mono">
+                  GALLERY &amp; RESOURCES
+                </span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-[1.12]">
+              <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-white tracking-[-0.02em] leading-[1.16] mb-4">
                 Events, Media &amp;{' '}
-                <span className="text-[#38BDF8]">Published Reports.</span>
+                <span className="text-[#18A4E0]">Published Reports.</span>
               </h1>
-              <p className="text-sm sm:text-base text-slate-300 mt-3 leading-relaxed">
+              <p className="text-sm sm:text-[15px] text-slate-300/80 leading-[1.68] max-w-xl">
                 Explore official event photos, solution videos, downloadable PDF reports, and company publications curated by Infytel.
               </p>
             </div>
@@ -730,7 +706,15 @@ export default function GalleryPage({
       </section>
 
       {/* 2. Category Filters (Admin Only) & Content Grid */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-6">
+      <section className="relative w-full py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#020610]">
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(ellipse 55% 45% at 88% 12%, rgba(12, 34, 70, 0.35) 0%, transparent 72%)',
+          }}
+        />
+        <div className="max-w-7xl mx-auto space-y-10 relative z-10">
         {isAdmin && (
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             {/* Category Tabs */}
@@ -857,13 +841,13 @@ export default function GalleryPage({
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#0D1A33] to-[#070E1E] gap-2 px-4">
                       <div
-                        className={`w-12 h-12 rounded-2xl border flex items-center justify-center ${
-                          kind === 'pdf'
-                            ? 'bg-rose-500/15 border-rose-400/35 text-rose-300'
-                            : 'bg-[#38BDF8]/15 border-[#38BDF8]/35 text-[#38BDF8]'
-                        }`}
+                        className={`w-12 h-12 rounded-2xl border flex items-center justify-center ${getKindBadgeStyle(kind)}`}
                       >
-                        <FileText className="w-6 h-6" />
+                        {kind === 'sheet' ? (
+                          <FileSpreadsheet className="w-6 h-6" />
+                        ) : (
+                          <FileText className="w-6 h-6" />
+                        )}
                       </div>
                       <span className="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-mono font-bold text-white">
                         {ext} · {formatBytes(item.sizeBytes)}
@@ -929,7 +913,7 @@ export default function GalleryPage({
                   {/* Footer Actions */}
                   <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between gap-2 text-[11px]">
                     <span className="text-[#38BDF8] font-semibold inline-flex items-center gap-1">
-                      <span>{kind === 'pdf' || kind === 'document' ? 'Open File' : 'Preview'}</span>
+                      <span>{kind === 'image' || kind === 'video' ? 'Preview' : 'View Document'}</span>
                       <ExternalLink className="w-3 h-3" />
                     </span>
 
@@ -1059,6 +1043,7 @@ export default function GalleryPage({
             </div>
           </div>
         )}
+        </div>
       </section>
 
       {/* Lightbox / Document Viewer Modal */}
@@ -1069,7 +1054,7 @@ export default function GalleryPage({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl bg-[#0A152B] border border-[#38BDF8]/35 shadow-2xl overflow-hidden"
+            className="w-full max-w-5xl max-h-[92vh] flex flex-col rounded-2xl bg-[#0A152B] border border-[#38BDF8]/35 shadow-2xl overflow-hidden"
           >
             <div className="px-5 py-3.5 bg-[#0F203E] border-b border-white/10 flex items-center justify-between gap-4">
               <div className="min-w-0">
@@ -1077,7 +1062,8 @@ export default function GalleryPage({
                   {previewItem.title || previewItem.originalName}
                 </h3>
                 <p className="text-[11px] text-slate-300 truncate">
-                  {(previewItem.category || 'IMAGE').replace('_', ' ')} · {formatBytes(previewItem.sizeBytes)}
+                  {(previewItem.category || 'IMAGE').replace('_', ' ')} · {getFileExtension(previewItem)} ·{' '}
+                  {formatBytes(previewItem.sizeBytes)}
                   {previewItem.eventName ? ` · ${previewItem.eventName}` : ''}
                 </p>
               </div>
@@ -1091,7 +1077,7 @@ export default function GalleryPage({
                     className="px-3 py-1.5 rounded-lg bg-[#38C6F4] hover:bg-[#56D2FA] text-[#04101E] text-xs font-semibold inline-flex items-center gap-1.5"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    <span>Open / Download</span>
+                    <span>Download</span>
                   </a>
                 )}
                 <button
@@ -1104,38 +1090,11 @@ export default function GalleryPage({
               </div>
             </div>
 
-            <div className="flex-1 bg-[#050A14] overflow-auto overscroll-contain p-4 flex items-center justify-center min-h-[300px]">
+            <div className="flex-1 bg-[#050A14] overflow-auto overscroll-contain p-4 flex items-center justify-center min-h-[340px]">
               {loadingPreview && !getItemUrl(previewItem) ? (
                 <span className="text-xs text-slate-400">Loading file URL...</span>
-              ) : resolveKind(previewItem) === 'image' ? (
-                <img
-                  src={getItemUrl(previewItem)}
-                  alt={previewItem.altText || previewItem.title || previewItem.originalName}
-                  className="max-h-[68vh] w-auto object-contain rounded-lg"
-                />
-              ) : resolveKind(previewItem) === 'video' ? (
-                <video
-                  src={getItemUrl(previewItem)}
-                  controls
-                  autoPlay
-                  className="max-h-[68vh] w-full rounded-lg bg-black"
-                />
-              ) : resolveKind(previewItem) === 'pdf' && getItemUrl(previewItem) ? (
-                <iframe
-                  title={previewItem.title || previewItem.originalName}
-                  src={getItemUrl(previewItem)}
-                  className="w-full h-[68vh] rounded-lg bg-white"
-                />
               ) : (
-                <div className="py-12 text-center space-y-3">
-                  <FileText className="w-12 h-12 mx-auto text-[#38BDF8]" />
-                  <p className="text-sm font-semibold text-white">
-                    {previewItem.originalName || previewItem.fileName}
-                  </p>
-                  <p className="text-xs text-slate-400 max-w-md">
-                    {previewItem.description || 'Use the Open / Download button above to view this file in full.'}
-                  </p>
-                </div>
+                <DocumentViewer item={previewItem} url={getItemUrl(previewItem)} />
               )}
             </div>
           </div>

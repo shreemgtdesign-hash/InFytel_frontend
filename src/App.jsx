@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { 
-  ArrowLeft, ArrowRight, BellRing, CheckCircle2, ShieldCheck, CreditCard, Bot, Sparkles, Layers, X, AlertCircle
+  ArrowRight, BellRing, CheckCircle2, ShieldCheck, CreditCard, Bot, Sparkles, Layers, X, AlertCircle
 } from 'lucide-react';
 
 import Navbar from './components/Navbar.jsx';
@@ -1074,22 +1074,6 @@ export default function App() {
           onNavigate={handleNavigate} 
           onOpenQuote={handleOpenQuote} 
         />
-      )}
-
-      {/* Persistent Back to Dashboard shortcut across sub-pages (hidden on home, auth, admin & dashboard screens) */}
-      {!adminSession &&
-        currentRoute !== 'home' &&
-        currentRoute !== 'vendor-dashboard' &&
-        currentRoute !== 'vendor-login' &&
-        currentRoute !== 'admin-register-user' && (
-        <button
-          type="button"
-          onClick={() => handleNavigate('vendor-dashboard')}
-          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#091224]/90 backdrop-blur-md border border-[#38BDF8]/40 hover:border-[#38BDF8] text-slate-100 hover:text-white text-xs font-semibold shadow-[0_10px_30px_rgba(0,0,0,0.5)] hover:shadow-[0_12px_34px_rgba(56,189,248,0.28)] active:scale-95 transition-all group"
-        >
-          <ArrowLeft className="w-3.5 h-3.5 text-[#38BDF8] transition-transform group-hover:-translate-x-0.5" />
-          <span>Back to Dashboard</span>
-        </button>
       )}
 
       {/* TOP-CENTER PUSH & STATUS POPUP */}

@@ -5,7 +5,6 @@ import {
   ChevronRight,
   Copy,
   Download,
-  ExternalLink,
   FileSpreadsheet,
   FileText,
   Film,
@@ -27,6 +26,13 @@ import {
   uploadAdminGalleryFiles,
   uploadMediaFile,
 } from '../services/api.js';
+import DocumentViewer, {
+  formatFileBytes as formatBytes,
+  getFileExtension,
+  getKindBadgeStyle,
+  getMediaUrl,
+  resolveMediaKind,
+} from './DocumentViewer.jsx';
 
 const FOLDER_OPTIONS = ['general', 'banners', 'services', 'documents'];
 const ADMIN_CATEGORY_OPTIONS = [
@@ -37,73 +43,6 @@ const ADMIN_CATEGORY_OPTIONS = [
   { value: 'REPORT', label: 'Report / Document' },
   { value: 'OTHER', label: 'Other' },
 ];
-
-function formatBytes(bytes) {
-  const n = Number(bytes);
-  if (!Number.isFinite(n) || n <= 0) return '0 B';
-  if (n < 1024) return `${n} B`;
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
-  return `${(n / (1024 * 1024)).toFixed(2)} MB`;
-}
-
-function getFileExtension(itemOrFile) {
-  const name = itemOrFile?.originalName || itemOrFile?.fileName || itemOrFile?.name || '';
-  const match = String(name).match(/\.([a-z0-9]+)$/i);
-  if (match) return match[1].toUpperCase();
-  const mime = String(itemOrFile?.mimeType || itemOrFile?.type || '');
-  if (mime.includes('/')) return mime.split('/')[1].split('+')[0].toUpperCase();
-  return 'FILE';
-}
-
-function resolveMediaKind(itemOrFile) {
-  const mime = String(itemOrFile?.mimeType || itemOrFile?.type || '').toLowerCase();
-  const name = String(itemOrFile?.originalName || itemOrFile?.fileName || itemOrFile?.name || '').toLowerCase();
-  if (mime.startsWith('image/') || /\.(png|jpe?g|webp|gif|svg|avif|bmp|ico)$/i.test(name)) {
-    return 'image';
-  }
-  if (mime.startsWith('video/') || /\.(mp4|mov|webm|avi|mkv|m4v)$/i.test(name)) {
-    return 'video';
-  }
-  if (mime === 'application/pdf' || /\.pdf$/i.test(name)) {
-    return 'pdf';
-  }
-  if (
-    mime.includes('presentation') ||
-    mime.includes('powerpoint') ||
-    /\.(ppt|pptx|odp|key)$/i.test(name)
-  ) {
-    return 'ppt';
-  }
-  if (
-    mime.includes('wordprocessingml') ||
-    mime === 'application/msword' ||
-    /\.(doc|docx|odt|rtf)$/i.test(name)
-  ) {
-    return 'doc';
-  }
-  if (
-    mime.includes('spreadsheet') ||
-    mime.includes('excel') ||
-    mime === 'text/csv' ||
-    /\.(xls|xlsx|csv|ods)$/i.test(name)
-  ) {
-    return 'sheet';
-  }
-  return 'other';
-}
-
-function getMediaUrl(item) {
-  return item?.publicUrl || item?.fileUrl || item?.url || '';
-}
-
-function getKindBadgeStyle(kind) {
-  if (kind === 'pdf') return 'bg-rose-500/15 border-rose-400/35 text-rose-300';
-  if (kind === 'ppt') return 'bg-amber-500/15 border-amber-400/35 text-amber-300';
-  if (kind === 'doc') return 'bg-blue-500/15 border-blue-400/35 text-blue-300';
-  if (kind === 'sheet') return 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300';
-  if (kind === 'video') return 'bg-purple-500/15 border-purple-400/35 text-purple-300';
-  return 'bg-[#38BDF8]/15 border-[#38BDF8]/35 text-[#38BDF8]';
-}
 
 /**
  * Shared Media Library panel:
@@ -940,9 +879,8 @@ export default function MediaLibraryPanel({
         )}
       </div>
 
-      {/* Lightbox / File Preview Modal */}
+      {/* Lightbox / File & Document Viewer Modal */}
       {lightboxItem && (() => {
-        const previewKind = resolveMediaKind(lightboxItem);
         const previewUrl = getMediaUrl(lightboxItem);
         const previewExt = getFileExtension(lightboxItem);
         return (
@@ -952,7 +890,7 @@ export default function MediaLibraryPanel({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-4xl rounded-2xl border overflow-hidden shadow-2xl"
+              className="w-full max-w-5xl max-h-[92vh] flex flex-col rounded-2xl border overflow-hidden shadow-2xl"
               style={{ backgroundColor: '#0A152B', borderColor: 'rgba(56,189,248,0.35)' }}
             >
               <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-3">
@@ -975,7 +913,7 @@ export default function MediaLibraryPanel({
                       className="px-3 py-1.5 rounded-lg bg-[#38C6F4] hover:bg-[#56D2FA] text-[#04101E] text-xs font-semibold inline-flex items-center gap-1.5"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      <span>Open / Download</span>
+                      <span>Download</span>
                     </a>
                   )}
                   <button
@@ -987,59 +925,8 @@ export default function MediaLibraryPanel({
                   </button>
                 </div>
               </div>
-              <div className="bg-black/60 max-h-[72vh] flex items-center justify-center p-4 overflow-auto">
-                {previewKind === 'image' ? (
-                  <img
-                    src={previewUrl}
-                    alt={lightboxItem.altText || lightboxItem.title || lightboxItem.originalName}
-                    className="max-h-[64vh] w-auto object-contain rounded-lg"
-                  />
-                ) : previewKind === 'video' ? (
-                  <video
-                    src={previewUrl}
-                    controls
-                    autoPlay
-                    className="max-h-[64vh] w-full rounded-lg bg-black"
-                  />
-                ) : previewKind === 'pdf' && previewUrl ? (
-                  <iframe
-                    title={lightboxItem.title || lightboxItem.originalName}
-                    src={previewUrl}
-                    className="w-full h-[64vh] rounded-lg bg-white"
-                  />
-                ) : (
-                  <div className="py-10 px-4 text-center space-y-3">
-                    <div
-                      className={`w-14 h-14 mx-auto rounded-2xl border flex items-center justify-center ${getKindBadgeStyle(previewKind)}`}
-                    >
-                      {previewKind === 'sheet' ? (
-                        <FileSpreadsheet className="w-7 h-7" />
-                      ) : (
-                        <FileText className="w-7 h-7" />
-                      )}
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-sm font-semibold text-white">
-                        {lightboxItem.originalName || lightboxItem.fileName}
-                      </p>
-                      <p className="text-xs text-slate-400">
-                        {previewExt} · {formatBytes(lightboxItem.sizeBytes)}
-                      </p>
-                    </div>
-                    {previewUrl && (
-                      <a
-                        href={previewUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        download={lightboxItem.originalName || lightboxItem.fileName}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5 text-[#38BDF8]" />
-                        <span>Open or Download {previewExt} File</span>
-                      </a>
-                    )}
-                  </div>
-                )}
+              <div className="flex-1 bg-black/60 max-h-[78vh] flex items-center justify-center p-4 overflow-auto">
+                <DocumentViewer item={lightboxItem} url={previewUrl} />
               </div>
             </div>
           </div>
