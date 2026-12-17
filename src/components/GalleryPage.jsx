@@ -29,6 +29,7 @@ import {
   updateAdminGalleryItem,
   uploadAdminGalleryFiles,
 } from '../services/api.js';
+import galleryHeroImg from '../assets/gallery-hero-image.jpg';
 import DocumentViewer, {
   formatFileBytes as formatBytes,
   getFileExtension,
@@ -385,36 +386,98 @@ export default function GalleryPage({
       {/* 1. Hero Header Section */}
       <section className="relative hero-cyber-bg border-b border-white/[0.06] overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 lg:py-20 relative z-10">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="max-w-2xl">
-              <div className="flex items-center gap-2.5 mb-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Left Column: Eyebrow, Headline, Description & Admin Action */}
+            <div className="lg:col-span-7 max-w-2xl">
+              <div
+                className="flex items-center gap-2.5 mb-4 animate-hero-fade-down"
+                style={{ animationDelay: '60ms' }}
+              >
                 <span className="w-1.5 h-1.5 rounded-full bg-[#E12C2C] shadow-[0_0_8px_#E12C2C]" />
                 <span className="text-[11px] font-semibold text-[#5E8BB6] uppercase tracking-[0.22em] font-mono">
                   GALLERY &amp; RESOURCES
                 </span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-white tracking-[-0.02em] leading-[1.16] mb-4">
+              <h1
+                className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-white tracking-[-0.02em] leading-[1.16] mb-4 animate-hero-fade-up"
+                style={{ animationDelay: '140ms' }}
+              >
                 Events, Media &amp;{' '}
                 <span className="text-[#18A4E0]">Published Reports.</span>
               </h1>
-              <p className="text-sm sm:text-[15px] text-slate-300/80 leading-[1.68] max-w-xl">
+              <p
+                className="text-sm sm:text-[15px] text-slate-300/80 leading-[1.68] max-w-xl animate-hero-fade-up"
+                style={{ animationDelay: '220ms' }}
+              >
                 Explore official event photos, solution videos, downloadable PDF reports, and company publications curated by Infytel.
               </p>
+
+              {isAdmin && (
+                <div
+                  className="mt-6 flex flex-wrap items-center gap-3 animate-hero-fade-up"
+                  style={{ animationDelay: '280ms' }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setUploadPanelOpen((v) => !v)}
+                    className="px-5 py-3 rounded-xl bg-[#38C6F4] hover:bg-[#56D2FA] text-[#04101E] text-xs sm:text-sm font-semibold inline-flex items-center gap-2 shadow-[0_8px_24px_rgba(56,198,244,0.28)] active:scale-95 transition-all"
+                  >
+                    {uploadPanelOpen ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                    <span>{uploadPanelOpen ? 'Close Uploader' : 'Upload to Gallery'}</span>
+                  </button>
+                </div>
+              )}
             </div>
 
-            {isAdmin && (
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setUploadPanelOpen((v) => !v)}
-                  className="px-5 py-3 rounded-xl bg-[#38C6F4] hover:bg-[#56D2FA] text-[#04101E] text-xs sm:text-sm font-semibold inline-flex items-center gap-2 shadow-[0_8px_24px_rgba(56,198,244,0.28)] active:scale-95 transition-all"
-                >
-                  {uploadPanelOpen ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-                  <span>{uploadPanelOpen ? 'Close Uploader' : 'Upload to Gallery'}</span>
-                </button>
+            {/* Right Column: Animated Gallery Artwork */}
+            <div className="lg:col-span-5 relative flex items-center justify-center min-h-[250px] sm:min-h-[300px]">
+              {/* Concentric Orbital Rings & Ambient Glow */}
+              <div className="absolute w-[290px] h-[290px] sm:w-[350px] sm:h-[350px] rounded-full border border-amber-400/[0.12] animate-career-orbit-pulse pointer-events-none" />
+              <div className="absolute w-[245px] h-[245px] sm:w-[300px] sm:h-[300px] rounded-full border border-dashed border-[#18A4E0]/25 animate-spin-slow pointer-events-none" />
+              <div className="absolute w-[220px] h-[220px] sm:w-[270px] sm:h-[270px] rounded-full bg-[#00A3E0]/20 blur-[56px] pointer-events-none" />
+
+              {/* Floating Artwork Frame */}
+              <div
+                className="relative z-10 w-full max-w-[330px] sm:max-w-[390px] animate-hero-scale-in"
+                style={{ animationDelay: '160ms' }}
+              >
+                <div className="relative animate-service-pedestal-float group">
+                  <div className="relative rounded-3xl p-[1px] bg-gradient-to-br from-[#38BDF8]/45 via-white/15 to-[#E12C2C]/35 shadow-[0_24px_60px_rgba(0,163,224,0.24)]">
+                    <div className="relative aspect-[4/3] rounded-3xl overflow-hidden bg-[#020610]">
+                      <img
+                        src={galleryHeroImg}
+                        alt="Infytel Gallery Media, Videos & Reports"
+                        className="w-full h-full object-cover scale-[1.03] group-hover:scale-108 transition-transform duration-700 ease-out"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#020610]/55 via-transparent to-[#38BDF8]/10 pointer-events-none" />
+                    </div>
+                  </div>
+
+                  {/* Floating Category HUD Badges */}
+                  <div
+                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#071124]/90 border border-[#38BDF8]/35 backdrop-blur-md text-[11px] font-semibold text-white shadow-lg absolute -top-3 -left-4 animate-hud-tl"
+                  >
+                    <ImageIcon className="w-3.5 h-3.5 text-[#38BDF8]" />
+                    <span>Images</span>
+                  </div>
+
+                  <div
+                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#071124]/90 border border-purple-400/35 backdrop-blur-md text-[11px] font-semibold text-white shadow-lg absolute -top-3 -right-3 animate-hud-tr"
+                  >
+                    <Film className="w-3.5 h-3.5 text-purple-300" />
+                    <span>Videos</span>
+                  </div>
+
+                  <div
+                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#071124]/90 border border-rose-400/35 backdrop-blur-md text-[11px] font-semibold text-white shadow-lg absolute -bottom-3 right-4 animate-hud-br"
+                  >
+                    <FileText className="w-3.5 h-3.5 text-rose-300" />
+                    <span>Reports &amp; Docs</span>
+                  </div>
+                </div>
               </div>
-            )}
+            </div>
           </div>
 
           {/* Admin Gallery Category Summary Strip */}
